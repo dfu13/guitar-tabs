@@ -2,7 +2,7 @@ n=4
 g=2
 c=2
 key=C#m
-bpm=96
+bpm=192
 
 # Chord definitions (Low E -> High e)
 @Bm = x2xxxx

@@ -2,7 +2,7 @@ n=8
 g=2
 c=0
 key=E
-bpm=96
+bpm=192
 
 # Chord definitions (Low E -> High e)
 @E     = 022000

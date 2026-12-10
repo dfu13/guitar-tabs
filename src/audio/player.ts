@@ -41,6 +41,8 @@ interface ScheduledVocalEvent {
  */
 export class TabAudioPlayer {
   private ctx: AudioContext | null = null;
+  private sessionGain: GainNode | null = null;
+  private activeSources: Set<AudioScheduledSourceNode> = new Set();
   private sheet: ParsedSheet | null = null;
   private bpm = 96;
   private muteGuitar = false;
@@ -111,7 +113,10 @@ export class TabAudioPlayer {
       void this.ctx.resume();
     }
 
+    // Immediately silence any previously playing or pre-scheduled audio to prevent overlap
     this.stopTimers();
+    this.killActiveAudio();
+    this.createSessionBus();
 
     const startIdx = Math.max(
       0,
@@ -120,12 +125,12 @@ export class TabAudioPlayer {
 
     this.nextMeasureIdx = startIdx;
     this.startBeatOffset = this.timeline[startIdx]?.startTimeBeat ?? 0;
-    this.startAudioTime = this.ctx.currentTime + 0.05;
+    this.startAudioTime = this.ctx.currentTime + 0.04;
     this.isPlaying = true;
     this.callbacks.onStateChange?.(true);
 
     this.scheduleAhead();
-    this.timerId = window.setInterval(() => this.scheduleAhead(), 80);
+    this.timerId = window.setInterval(() => this.scheduleAhead(), 60);
     this.startPlayheadLoop();
   }
 
@@ -139,11 +144,60 @@ export class TabAudioPlayer {
 
   public stop(): void {
     this.stopTimers();
+    this.killActiveAudio();
     if (this.isPlaying) {
       this.isPlaying = false;
       this.callbacks.onStateChange?.(false);
     }
     this.callbacks.onPlayhead?.(null);
+  }
+
+  private createSessionBus(): void {
+    if (!this.ctx) return;
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(1, this.ctx.currentTime);
+    bus.connect(this.ctx.destination);
+    this.sessionGain = bus;
+  }
+
+  private killActiveAudio(): void {
+    const oldBus = this.sessionGain;
+    this.sessionGain = null;
+
+    if (oldBus && this.ctx) {
+      const now = this.ctx.currentTime;
+      try {
+        oldBus.gain.cancelScheduledValues(now);
+        oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), now);
+        oldBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
+      } catch {
+        // Ignore ramp errors on closed context
+      }
+      window.setTimeout(() => {
+        try {
+          oldBus.disconnect();
+        } catch {
+          // Already disconnected
+        }
+      }, 30);
+    }
+
+    const stopTime = this.ctx ? this.ctx.currentTime + 0.018 : 0;
+    for (const node of this.activeSources) {
+      try {
+        node.stop(stopTime);
+      } catch {
+        // Already stopped
+      }
+    }
+    this.activeSources.clear();
+  }
+
+  private trackSource(node: AudioScheduledSourceNode): void {
+    this.activeSources.add(node);
+    node.onended = () => {
+      this.activeSources.delete(node);
+    };
   }
 
   private stopTimers(): void {
@@ -253,7 +307,7 @@ export class TabAudioPlayer {
           beatCursor,
           system.keySignature,
           vocalCapoOffset,
-          0.11,
+          0.145,
           'triangle',
           lastVocal1
         );
@@ -263,7 +317,7 @@ export class TabAudioPlayer {
           beatCursor,
           system.keySignature,
           vocalCapoOffset,
-          0.09,
+          0.115,
           'sine',
           lastVocal2
         );
@@ -326,6 +380,7 @@ export class TabAudioPlayer {
     if (!this.muteGuitar && measure.guitar) {
       const key = `${entry.systemIndex}:${entry.measureIndex}`;
       let currentFrets = [...(this.activeChordsByMeasure.get(key) ?? [0, 0, 0, 0, 0, 0])];
+      const subdivisionSec = secPerBeat / entry.slotsPerBeat;
 
       for (const slot of measure.guitar) {
         if (slot.chord) {
@@ -336,7 +391,7 @@ export class TabAudioPlayer {
         if (when < this.ctx.currentTime - 0.05) continue;
 
         for (const ev of slot.events) {
-          this.triggerGuitarEvent(ev, currentFrets, capo, when);
+          this.triggerGuitarEvent(ev, currentFrets, capo, when, subdivisionSec);
         }
       }
     }
@@ -381,7 +436,8 @@ export class TabAudioPlayer {
     ev: GuitarEvent,
     frets: (number | null)[],
     capo: number,
-    when: number
+    when: number,
+    subdivisionSec: number
   ): void {
     switch (ev.kind) {
       case 'pluck': {
@@ -389,7 +445,7 @@ export class TabAudioPlayer {
         const fret = frets[idx];
         if (fret === null || fret === undefined) return;
         const midi = OPEN_STRING_MIDI[idx] + fret + capo;
-        this.playPluckedString(midiToFreq(midi), when, 0.16);
+        this.playPluckedString(midiToFreq(midi), when, 0.09);
         break;
       }
       case 'fret': {
@@ -397,22 +453,31 @@ export class TabAudioPlayer {
         const fretNum = parseInt(ev.fret, 10);
         if (!Number.isFinite(fretNum)) return;
         const midi = OPEN_STRING_MIDI[idx] + fretNum + capo;
-        this.playPluckedString(midiToFreq(midi), when, 0.18);
+        this.playPluckedString(midiToFreq(midi), when, 0.1);
         break;
       }
       case 'strum': {
-        const step = ev.fromString <= ev.toString ? 1 : -1;
-        const strumDelay = ev.style === 'soft' ? 0.018 : 0.013;
-        const gainScale = ev.style === 'soft' ? 0.075 : 0.11;
-        let offset = 0;
-        for (let s = ev.fromString; step > 0 ? s <= ev.toString : s >= ev.toString; s += step) {
-          const idx = s - 1;
-          const fret = frets[idx];
-          if (fret !== null && fret !== undefined) {
-            const midi = OPEN_STRING_MIDI[idx] + fret + capo;
-            this.playPluckedString(midiToFreq(midi), when + offset, gainScale);
-            offset += strumDelay;
+        const strumPass = (fromStr: number, toStr: number, startTime: number, gainScale: number) => {
+          const step = fromStr <= toStr ? 1 : -1;
+          const strumDelay = 0.011;
+          let offset = 0;
+          for (let s = fromStr; step > 0 ? s <= toStr : s >= toStr; s += step) {
+            const idx = s - 1;
+            const fret = frets[idx];
+            if (fret !== null && fret !== undefined) {
+              const midi = OPEN_STRING_MIDI[idx] + fret + capo;
+              this.playPluckedString(midiToFreq(midi), startTime + offset, gainScale);
+              offset += strumDelay;
+            }
           }
+        };
+
+        if (ev.style === 'normal') {
+          strumPass(ev.fromString, ev.toString, when, 0.052);
+        } else {
+          // '<' = downstroke immediately followed half a subdivision later by return upstroke
+          strumPass(ev.fromString, ev.toString, when, 0.052);
+          strumPass(ev.toString, ev.fromString, when + subdivisionSec * 0.5, 0.042);
         }
         break;
       }
@@ -429,7 +494,7 @@ export class TabAudioPlayer {
    * Warm acoustic guitar pluck synthesis (filtered saw/triangle pair with fast woody decay).
    */
   private playPluckedString(freq: number, when: number, volume: number): void {
-    if (!this.ctx) return;
+    if (!this.ctx || !this.sessionGain) return;
     const osc1 = this.ctx.createOscillator();
     const osc2 = this.ctx.createOscillator();
     const filter = this.ctx.createBiquadFilter();
@@ -441,31 +506,33 @@ export class TabAudioPlayer {
     osc2.frequency.setValueAtTime(freq * 1.001, when);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(Math.min(4200, freq * 6.5), when);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 1.4), when + 0.65);
-    filter.Q.value = 1.2;
+    filter.frequency.setValueAtTime(Math.min(3800, freq * 5.8), when);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(300, freq * 1.35), when + 0.65);
+    filter.Q.value = 1.1;
 
     const osc2Gain = this.ctx.createGain();
-    osc2Gain.gain.value = 0.25;
+    osc2Gain.gain.value = 0.22;
 
     gain.gain.setValueAtTime(0.0001, when);
     gain.gain.linearRampToValueAtTime(volume, when + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0008, when + 1.15);
+    gain.gain.exponentialRampToValueAtTime(0.0006, when + 1.1);
 
     osc1.connect(filter);
     osc2.connect(osc2Gain);
     osc2Gain.connect(filter);
     filter.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.sessionGain);
 
+    this.trackSource(osc1);
+    this.trackSource(osc2);
     osc1.start(when);
     osc2.start(when);
-    osc1.stop(when + 1.2);
-    osc2.stop(when + 1.2);
+    osc1.stop(when + 1.15);
+    osc2.stop(when + 1.15);
   }
 
   private playPercussionSlap(when: number): void {
-    if (!this.ctx) return;
+    if (!this.ctx || !this.sessionGain) return;
     const bufferSize = Math.floor(this.ctx.sampleRate * 0.045);
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -482,28 +549,30 @@ export class TabAudioPlayer {
     filter.Q.value = 1.4;
 
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.18, when);
+    gain.gain.setValueAtTime(0.095, when);
     gain.gain.exponentialRampToValueAtTime(0.001, when + 0.045);
 
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.sessionGain);
+    this.trackSource(noise);
     noise.start(when);
   }
 
   private playBodyTap(when: number): void {
-    if (!this.ctx) return;
+    if (!this.ctx || !this.sessionGain) return;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(145, when);
     osc.frequency.exponentialRampToValueAtTime(58, when + 0.09);
 
-    gain.gain.setValueAtTime(0.24, when);
+    gain.gain.setValueAtTime(0.13, when);
     gain.gain.exponentialRampToValueAtTime(0.001, when + 0.1);
 
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.sessionGain);
+    this.trackSource(osc);
     osc.start(when);
     osc.stop(when + 0.11);
   }
@@ -515,7 +584,7 @@ export class TabAudioPlayer {
     volume: number,
     wave: OscillatorType
   ): void {
-    if (!this.ctx) return;
+    if (!this.ctx || !this.sessionGain) return;
     const osc = this.ctx.createOscillator();
     const filter = this.ctx.createBiquadFilter();
     const gain = this.ctx.createGain();
@@ -524,7 +593,7 @@ export class TabAudioPlayer {
     osc.frequency.setValueAtTime(freq, when);
 
     filter.type = 'lowpass';
-    filter.frequency.value = 1600;
+    filter.frequency.value = 1650;
 
     const attackEnd = when + 0.012;
     const releaseStart = when + Math.max(0.02, durSec - 0.035);
@@ -535,8 +604,9 @@ export class TabAudioPlayer {
 
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.sessionGain);
 
+    this.trackSource(osc);
     osc.start(when);
     osc.stop(when + durSec + 0.045);
   }

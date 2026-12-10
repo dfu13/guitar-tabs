@@ -1017,9 +1017,9 @@ textarea {
   stroke-linejoin: round;
 }
 
-.guitar-strum-arrow.soft-strum {
+.guitar-strum-arrow.double-strum {
   stroke-width: 1.45;
-  stroke: var(--ink-secondary);
+  stroke: var(--ink-primary);
 }
 
 .guitar-perc-mark {

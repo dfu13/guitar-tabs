@@ -17,7 +17,7 @@ const SYNTAX_EXAMPLES: SyntaxExample[] = [
   {
     title: 'Strums, Percussion & Grace Notes',
     description:
-      'Use "1>6" (downstrum), "6>1" (upstrum), "<" (soft/return brush), "x" (slap mute), "y" (body tap), "5.1" or "(6.10)" (circled fret overrides), and "+6.2" (half-step grace note). Inline chord overrides like [(D)xx0232] work anytime.',
+      'Use "1>6" (downstrum), "6>1" (upstrum), "<" (down-up double strum), "x" (slap mute), "y" (body tap), "5.1" or "(6.10)" (circled fret overrides), and "+6.2" (half-step grace note). Inline chord overrides like [(D)xx0232] work anytime.',
     code: `n=4\ng=2\nc=0\n@D = xx0232\n\n[Techniques]\ng = [D] 3>6 : -6>3 : x-3>6 : 5<6-6.2-+6.3 | (1.8)(2.y) : -(1.3)(2.x) : y-x(3>5) : (6.10)`,
   },
   {
@@ -87,7 +87,7 @@ export function renderSyntaxGuideContent(container: HTMLElement): void {
       <div><code>l1=</code> / <code>l2=</code> / <code>t=</code><span>Synced lyrics &amp; freeform text</span></div>
       <div><code>[G]</code> / <code>[(G)320033]</code><span>Chord ref / inline override</span></div>
       <div><code>145</code> / <code>5.1</code> / <code>(6.10)</code><span>Pluck strings / override fret</span></div>
-      <div><code>1&gt;6</code> / <code>6&gt;1</code> / <code>5&lt;6</code><span>Downstrum / upstrum / soft brush</span></div>
+      <div><code>1&gt;6</code> / <code>6&gt;1</code> / <code>5&lt;6</code><span>Downstrum / upstrum / down-up strum</span></div>
       <div><code>x</code> / <code>y</code> / <code>+6.2</code><span>Slap mute / body tap / grace note</span></div>
     </div>
   `;

@@ -716,12 +716,28 @@ function drawGuitarEvent(parent: SVGGElement, ev: GuitarEvent, x: number, topY: 
         const d = `M ${x} ${startY} L ${x} ${tipY} M ${x - r} ${headBaseY} L ${x} ${tipY} L ${x + r} ${headBaseY}`;
         parent.appendChild(createSvgEl('path', { d, class: 'guitar-strum-arrow' }));
       } else {
-        // Soft / return hooked strum arrow ('<')
-        const isUp = y1 > y2;
-        const startY = isUp ? y1 + r : y1 - r;
-        const tipY = isUp ? y2 - r : y2 + r;
-        const d = `M ${x + r} ${y1} L ${x} ${startY} L ${x} ${tipY} L ${x - r} ${y2}`;
-        parent.appendChild(createSvgEl('path', { d, class: 'guitar-strum-arrow soft-strum' }));
+        // Paired down-up (or up-down) double strum ('<'): first stroke y1->y2 on left, immediate return y2->y1 on right
+        const isUpFirst = y1 > y2;
+        const hr = 3.1;
+        const dx = 3.2;
+        const xLeft = x - dx;
+        const xRight = x + dx;
+
+        const firstStart = isUpFirst ? y1 + hr : y1 - hr;
+        const firstTip = isUpFirst ? y2 - hr : y2 + hr;
+        const firstHeadBase = y2;
+
+        const retStart = isUpFirst ? y2 - hr : y2 + hr;
+        const retTip = isUpFirst ? y1 + hr : y1 - hr;
+        const retHeadBase = y1;
+
+        const d = [
+          `M ${xLeft} ${firstStart} L ${xLeft} ${firstTip}`,
+          `M ${xLeft - hr} ${firstHeadBase} L ${xLeft} ${firstTip} L ${xLeft + hr} ${firstHeadBase}`,
+          `M ${xRight} ${retStart} L ${xRight} ${retTip}`,
+          `M ${xRight - hr} ${retHeadBase} L ${xRight} ${retTip} L ${xRight + hr} ${retHeadBase}`,
+        ].join(' ');
+        parent.appendChild(createSvgEl('path', { d, class: 'guitar-strum-arrow double-strum' }));
       }
       break;
     }

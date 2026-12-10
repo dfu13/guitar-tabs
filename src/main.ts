@@ -69,7 +69,7 @@ const state: AppState = {
   showBeatGrid: false,
   editorOpen: false,
   sidebarOpen: window.innerWidth > 960,
-  theme: (localStorage.getItem('fretleaf-theme') as 'light' | 'dark') || 'light',
+  theme: (localStorage.getItem('tabs-theme') as 'light' | 'dark') || 'light',
   currentPage: 0,
   totalPages: 1,
   guitarAudioEnabled: true,
@@ -236,7 +236,7 @@ function parseAndRenderSheet(): void {
   state.parsedSheet = parsed;
   player.setSheet(parsed);
 
-  document.title = `${parsed.title}${parsed.artist ? ` — ${parsed.artist}` : ''} | Fretleaf`;
+  document.title = `${parsed.title}${parsed.artist ? ` — ${parsed.artist}` : ''} | Tabs`;
 
   // Update Sheet Header
   el.sheetTitle.textContent = parsed.title;
@@ -579,7 +579,7 @@ function applyEditorVisibility(open: boolean): void {
 function applyTheme(theme: 'light' | 'dark'): void {
   state.theme = theme;
   document.documentElement.dataset.theme = theme;
-  localStorage.setItem('fretleaf-theme', theme);
+  localStorage.setItem('tabs-theme', theme);
   el.iconMoon.hidden = theme === 'dark';
   el.iconSun.hidden = theme === 'light';
 }

@@ -9,17 +9,17 @@ c=2
 @A  = x0xxxxx
 
 g = [Bm] 2(5.0)- - -2(5.3) - - - 2(5.0)- | [Em] 1(5.0)- - -1(5.3) - - - 1(5.0)- | [G] 1(5.0)- - -1(5.3) - - - 1(5.0)- | [A] 2(5.2)- - -2(5.0) - - - 2(4.2)-
-v = e(7) f(8) | g(1,2) f(3) e(4) e(5,6) f(7,8) | f(1,4) c(6) e(7) f(8) | g(1,2) f(3) e(4) e(5,6) f(7,8)
-l = I'm in | love with the shape of | you We push and | pull like a mag-net
+v = e(7) f(8)                            | g(1,2) f(3) e(4) e(5,6) f(7,8)       | f(1,4) c(6) e(7) f(8)               | g(1,2) f(3) e(4) e(5,6) f(7,8)
+l = I'm in                               | love with the shape of               | you We push and                     | pull like a mag-net
 
 g = [Bm] 2(5.0)- - -2(5.3) - - - 2(5.0)- | [Em] 1(5.0)- - -1(5.3) - - - 1(5.0)- | [G] 1(5.0)- - -1(5.3) - - - 1(5.0)- | [A] 2(5.2)- - -2(5.0) - - - 2(4.2)-
-v = c(1,4) c(6) e(7) f(8) | g(1,2) c(3,4) e(5,6) f(7,8) | f(1,6) e(7) f(8) | g(1,2) f(3) e(4) f(5,7) c(8)
-l = do and though my | heart is fall-ing | too I'm in | love with your bo-dy
+v = c(1,4) c(6) e(7) f(8)                | g(1,2) c(3,4) e(5,6) f(7,8)          | f(1,6) e(7) f(8)                    | g(1,2) f(3) e(4) f(5,7) c(8)
+l = do and though my                     | heart is fall-ing                    | too I'm in                          | love with your bo-dy
 
 g = [Bm] 2(5.0)- - -2(5.3) - - - 2(5.0)- | [Em] 1(5.0)- - -1(5.3) - - - 1(5.0)- | [G] 1(5.0)- - -1(5.3) - - - 1(5.0)- | [A] 2(5.2)- - -2(5.0) - - - 2(4.2)-
-v = e(7) f(8) | g(1,2) b5(3) g(4) e(5,6) f(7,8) | f(1,4) c(6) e(7) f(8) | g(1,2) f(3) e(4) e(5,6) f(7,8)
-l = and last | night you were in my | room and now my | bed she-ets smell like
+v = e(7) f(8)                            | g(1,2) b5(3) g(4) e(5,6) f(7,8)      | f(1,4) c(6) e(7) f(8)               | g(1,2) f(3) e(4) e(5,6) f(7,8)
+l = and last                             | night you were in my                 | room and now my                     | bed she-ets smell like
 
 g = [Bm] 2(5.0)- - -2(5.3) - - - 2(5.0)- | [Em] 1(5.0)- - -1(5.3) - - - 1(5.0)- | [G] 1(5.0)- - -1(5.3) - - - 1(5.0)- | [A] 2(5.2)- - -2(5.0) - - - 2(4.2)-
-v = c(1,2) c(3) c(4) c(5) c(6) e(7) f(8) | f(1,2) c(3,4) e(5,6) f(7,8) | f(1,6) e(7) f(8) | g(1,2) f(3) e(4) f(5,7) c(8)
-l = you ev-ry day des-cov-er | -ing some thing brand | new I'm in | love with your bo-dy
+v = c(1,2) c(3) c(4) c(5) c(6) e(7) f(8) | f(1,2) c(3,4) e(5,6) f(7,8)          | f(1,6) e(7) f(8)                    | g(1,2) f(3) e(4) f(5,7) c(8)
+l = you ev-ry day des-cov-er             | -ing some thing brand                | new I'm in                          | love with your bo-dy

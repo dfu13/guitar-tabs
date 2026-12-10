@@ -183,28 +183,51 @@ export function formatSheetSource(rawText: string): string {
     }
   }
 
-  // 3. Emit formatted systems
+  // 3. Emit formatted systems with vertically aligned '=' prefixes and '|' measure dividers
   for (const block of blocks) {
     out.push('');
     if (block.sectionLabel) {
       out.push(`[${block.sectionLabel}]`);
     }
 
-    for (const track of block.tracks) {
+    if (block.tracks.length === 0) continue;
+
+    const maxKeyLen = Math.max(...block.tracks.map((t) => t.key.length));
+    const formattedRows = block.tracks.map((track) => {
+      let cells: string[];
       if (track.key === 'g') {
-        const formattedMeasures = track.value
+        cells = track.value
           .split('|')
           .map((m) => formatGuitarMeasure(m, canonicalChords, granularity));
-        out.push(`g = ${formattedMeasures.join(' | ')}`);
       } else if (track.key === 'v' || track.key === 'v1' || track.key === 'v2') {
-        const formattedMeasures = track.value.split('|').map(formatVocalMeasure);
-        out.push(`${track.key} = ${formattedMeasures.join(' | ')}`);
+        cells = track.value.split('|').map(formatVocalMeasure);
       } else if (track.key === 'l' || track.key === 'l1' || track.key === 'l2' || track.key === 't') {
-        const formattedMeasures = track.value.split('|').map((m) => m.trim());
-        out.push(`${track.key} = ${formattedMeasures.join(' | ')}`);
+        cells = track.value.split('|').map((m) => m.trim());
       } else {
-        out.push(`${track.key} = ${track.value}`);
+        cells = [track.value];
       }
+      return { key: track.key, cells };
+    });
+
+    // Determine max character width for each measure column across all tracks in this system
+    const maxCols = Math.max(...formattedRows.map((r) => r.cells.length));
+    const colWidths: number[] = new Array(maxCols).fill(0);
+    for (const row of formattedRows) {
+      row.cells.forEach((cell, colIdx) => {
+        if (cell.length > colWidths[colIdx]) {
+          colWidths[colIdx] = cell.length;
+        }
+      });
+    }
+
+    for (const row of formattedRows) {
+      const paddedCells = row.cells.map((cell, colIdx) => {
+        const isLastCell = colIdx === row.cells.length - 1;
+        // Pad every cell that precedes a '|' divider so all '|' line up vertically; avoid trailing spaces at EOL
+        return isLastCell ? cell : cell.padEnd(colWidths[colIdx]);
+      });
+      const joined = paddedCells.join(' | ').trimEnd();
+      out.push(`${row.key.padEnd(maxKeyLen)} = ${joined}`);
     }
   }
 

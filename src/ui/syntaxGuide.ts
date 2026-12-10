@@ -24,7 +24,7 @@ const SYNTAX_EXAMPLES: SyntaxExample[] = [
     title: 'Vocal Melody, Ties & Lyrics',
     description:
       'Add v= (or v1= and v2= for duets) with pitch(start,end) spaced freely by beat. Use "-" to tie across beats or bars, and l= with hyphenated syllables aligned automatically.',
-    code: `n=4\ng=2\nc=0\n@C = x32010\n@G = 320033\n\n[Chorus]\ng = [C] 26-4 - 6-4 - 6-4 - 6-4 | [G] 15-3 - 5-3 - 5-3 - 5-3\nv = c5(1,2) d5(3) e5(4,6) c5(7,8) | -(1,2) b5(3) a5(4,5) g(6,8)\nl = Sing-ing a-long | to the song`,
+    code: `n=4\ng=2\nc=0\n@C = x32010\n@G = 320033\n\n[Chorus]\ng = [C] 26-4 - 6-4 - 6-4 - 6-4     | [G] 15-3 - 5-3 - 5-3 - 5-3\nv = c5(1,2) d5(3) e5(4,6) c5(7,8)  | -(1,2) b5(3) a5(4,5) g(6,8)\nl = Sing-ing a-long                | to the song`,
   },
 ];
 

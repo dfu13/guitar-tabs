@@ -12,25 +12,25 @@ c=4
 @Dm = xx0231
 
 [Intro]
-g =  |  |  | 
+g  =  |  |  |
 v2 =  |  |  | g(6) g(7) e5(8)
 l2 =  |  |  | ni nun a
 
 [Chorus]
-g = [C] 2-3 - 4-5 | [E] 2-3 - 4-5 | [Am] 2-3 - 4-5 | [G] 1-4 - 5- - [C] 2-4 - 5
+g  = [C] 2-3 - 4-5                                  | [E] 2-3 - 4-5                    | [Am] 2-3 - 4-5                                 | [G] 1-4 - 5- - [C] 2-4 - 5
 v2 = -(1) e5(2) e5(3) e5(4) e5(5) d5(6) c5(7) e5(8) | e5(2,3) f5(4) e5(5,6) g(7) e5(8) | -(1) e5(2) e5(3) f5(4) e5(5) d5(6) d5(7) c5(8) | f5(1,2) e5(3,4) d5(5,6) c5(7,8)
-l2 = pae  wa   jan  ha   nae  ga   yo | gi     jan  ha     no  yae | ip   su   lo   ma   ru   hae  jo | say    yes    say    yes
+l2 = pae  wa   jan  ha   nae  ga   yo               | gi     jan  ha     no  yae       | ip   su   lo   ma   ru   hae  jo               | say    yes    say    yes
 
-g = [F] 1-4 - 5-[G] 145 - - - 6 | [Em] 1-4 - 5-[Am] 245 - 3-6 - 5 | [Dm] 3-4 - 5-6 | [G] 1>6
+g  = [F] 1-4 - 5-[G] 145 - - - 6                                         | [Em] 1-4 - 5-[Am] 245 - 3-6 - 5                               | [Dm] 3-4 - 5-6                                  | [G] 1>6
 v2 = e5(1) e5(2,1.5) e5(2.5) c5(3.5) d5(4.5,6) b5(7,6.5) c5(7.5,7) d5(8) | d5(1) d5(2,1.5) d5(2.5) b5(3.5) c5(4.5,6) b5(8,7.5) c5(8.5,7) | e5(1) d5(2) e5(3) d5(4) e5(5) d5(6) c5(7) f5(8) | -(1,4) e5(5,6) c5(7) c5(8)
-l2 = na   d        mo     ru     ge       no       e        ge | ga   go       i      na     bwa      bu       nu | ba   ra   me   nae  mam  jeo  na   lae | Love   is   true
-v1 =  |  |  | g(8,7.5) g(8.5,8)
-l1 =  |  |  | gan     ji
+l2 = na   d        mo     ru     ge       no       e        ge           | ga   go       i      na     bwa      bu       nu              | ba   ra   me   nae  mam  jeo  na   lae          | Love   is   true
+v1 =                                                                     |                                                               |                                                 | g(8,7.5) g(8.5,8)
+l1 =                                                                     |                                                               |                                                 | gan     ji
 
-g = [C] 2>6-2>6 - x-2>6 - 2>6-2>6 - x-2>6 | [E] 1>6-1>6 - x-1>6 - 1>6-1>6 - x-1>6
+g = [C] 2>6-2>6 - x-2>6 - 2>6-2>6 - x-2>6                                                        | [E] 1>6-1>6 - x-1>6 - 1>6-1>6 - x-1>6
 v = g(1,.5) g(1.5,1) g(2) g(3,2.5) g(3.5,3) g(4,3.5) g(4.5,4) b5(5) g(6) b5(7) g(8,7.5) g(8.5,8) | g(1,.5) g(1.5,1) b5(2) g(3,2.5) b5(3.5,3) g(4.5) b5(5.5) g(6.5,6) b5(7) g(8,7.5) g(8.5,5)
-l = rope   ge      -man ne      kei     -ji     don     -nun bi  chi  je      nei- | nik    su      -kha dan     -deu     shu   sum    je      -jit gu      -jo
+l = rope   ge      -man ne      kei     -ji     don     -nun bi  chi  je      nei-               | nik    su      -kha dan     -deu     shu   sum    je      -jit gu      -jo
 
-g = [Am] 2>6-2>6 - x-2>6 - 2>6-2>6 - x-2>6 | [G] 1>6-1>6 - x-1>6 - [C] 2>6-2>6 - x-2>6
+g = [Am] 2>6-2>6 - x-2>6 - 2>6-2>6 - x-2>6                                                                                | [G] 1>6-1>6 - x-1>6 - [C] 2>6-2>6 - x-2>6
 v = g(1,.5) g(1.5,1) g(2,1.5) g(2.5,2) g(3,2.5) g(3.5,3) g(4) g(5,4.5) g(5.5,5) b5(6) g(7,6.5) g(7.5,7) g(8,7.5) g(8.5,8) | g(1,.5) g(1.5,1) g(2,1.5) g(2.5,2) g(3,2.5) g(3.5,3) g(4,3.5) g(4.5,4) b5(5) g(6) b5(7) g(8)
-l = gu     -ro     go      -ro     ga      -gei    man ham     -yon   dwae  ra      -go     chin    -gu | deu    -ron    gei     -so     kae     -so     nar     -bu     chu  gi  ji   man
+l = gu     -ro     go      -ro     ga      -gei    man ham     -yon   dwae  ra      -go     chin    -gu                   | deu    -ron    gei     -so     kae     -so     nar     -bu     chu  gi  ji   man

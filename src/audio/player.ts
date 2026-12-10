@@ -24,10 +24,20 @@ interface ScheduledMeasure {
   slotsPerBeat: number;
 }
 
+interface ScheduledVocalEvent {
+  measureTimelineIdx: number;
+  startBeat: number;
+  durationBeats: number;
+  midi: number;
+  gainLevel: number;
+  wave: OscillatorType;
+}
+
 /**
  * Lightweight Web Audio synthesizer and lookahead scheduler for GuitarSheet tabs.
  * Synthesizes plucked acoustic guitar strings (respecting active chord voicings & capo),
- * arpeggiated strums, percussive slaps/body taps, and soft vocal guide lines.
+ * arpeggiated strums, percussive slaps/body taps, and soft vocal guide lines with
+ * seamless cross-barline tie sustains.
  */
 export class TabAudioPlayer {
   private ctx: AudioContext | null = null;
@@ -41,6 +51,7 @@ export class TabAudioPlayer {
   private rafId: number | null = null;
 
   private timeline: ScheduledMeasure[] = [];
+  private vocalsByMeasureIdx: Map<number, ScheduledVocalEvent[]> = new Map();
   private activeChordsByMeasure: Map<string, (number | null)[]> = new Map();
   private startAudioTime = 0;
   private startBeatOffset = 0;
@@ -157,6 +168,7 @@ export class TabAudioPlayer {
 
   private buildTimeline(): void {
     this.timeline = [];
+    this.vocalsByMeasureIdx.clear();
     this.activeChordsByMeasure.clear();
     if (!this.sheet) return;
 
@@ -167,8 +179,63 @@ export class TabAudioPlayer {
     // Running fretboard state across measures (0 = open string, null = muted 'X')
     let runningFrets: (number | null)[] = [0, 0, 0, 0, 0, 0];
 
+    // Track last non-tie vocal event per voice so ties ('-') extend duration across barlines
+    let lastVocal1: ScheduledVocalEvent | null = null;
+    let lastVocal2: ScheduledVocalEvent | null = null;
+
+    const pushVoiceNotes = (
+      notes: VocalNote[] | undefined,
+      measureTimelineIdx: number,
+      measureStartBeat: number,
+      keySig: import('../model/keys').KeySignature | undefined,
+      vocalCapoOffset: number,
+      gainLevel: number,
+      wave: OscillatorType,
+      prevEvent: ScheduledVocalEvent | null
+    ): ScheduledVocalEvent | null => {
+      if (!notes || notes.length === 0) return prevEvent;
+      let latest = prevEvent;
+      let bucket = this.vocalsByMeasureIdx.get(measureTimelineIdx);
+      if (!bucket) {
+        bucket = [];
+        this.vocalsByMeasureIdx.set(measureTimelineIdx, bucket);
+      }
+
+      for (const note of notes) {
+        const noteStartBeat = measureStartBeat + note.startSlot / granularity;
+        const noteDurBeats = note.durationSlots / granularity;
+
+        if (note.isTie) {
+          if (latest) {
+            const extendedEnd = Math.max(
+              latest.startBeat + latest.durationBeats,
+              noteStartBeat + noteDurBeats
+            );
+            latest.durationBeats = extendedEnd - latest.startBeat;
+          }
+          continue;
+        }
+
+        if (note.pitch === null) continue;
+        const ev: ScheduledVocalEvent = {
+          measureTimelineIdx,
+          startBeat: noteStartBeat,
+          durationBeats: noteDurBeats,
+          midi: vocalPitchToMidi(note.pitch, keySig, note.accidental, vocalCapoOffset),
+          gainLevel,
+          wave,
+        };
+        bucket.push(ev);
+        latest = ev;
+      }
+
+      return latest;
+    };
+
     for (const system of this.sheet.lines) {
+      const vocalCapoOffset = this.computeVocalCapoOffset(system.keySignature);
       for (const measure of system.measures) {
+        const measureTimelineIdx = this.timeline.length;
         const key = `${system.index}:${measure.index}`;
         this.activeChordsByMeasure.set(key, [...runningFrets]);
 
@@ -179,6 +246,27 @@ export class TabAudioPlayer {
             }
           }
         }
+
+        lastVocal1 = pushVoiceNotes(
+          measure.vocals1,
+          measureTimelineIdx,
+          beatCursor,
+          system.keySignature,
+          vocalCapoOffset,
+          0.11,
+          'triangle',
+          lastVocal1
+        );
+        lastVocal2 = pushVoiceNotes(
+          measure.vocals2,
+          measureTimelineIdx,
+          beatCursor,
+          system.keySignature,
+          vocalCapoOffset,
+          0.09,
+          'sine',
+          lastVocal2
+        );
 
         this.timeline.push({
           systemIndex: system.index,
@@ -214,8 +302,9 @@ export class TabAudioPlayer {
       this.nextMeasureIdx < this.timeline.length &&
       this.timeline[this.nextMeasureIdx].startTimeBeat <= horizonBeat
     ) {
-      const entry = this.timeline[this.nextMeasureIdx];
-      this.scheduleMeasure(entry);
+      const measureTimelineIdx = this.nextMeasureIdx;
+      const entry = this.timeline[measureTimelineIdx];
+      this.scheduleMeasure(entry, measureTimelineIdx);
       this.nextMeasureIdx++;
     }
 
@@ -224,7 +313,7 @@ export class TabAudioPlayer {
     }
   }
 
-  private scheduleMeasure(entry: ScheduledMeasure): void {
+  private scheduleMeasure(entry: ScheduledMeasure, measureTimelineIdx: number): void {
     if (!this.sheet || !this.ctx) return;
     const system = this.sheet.lines[entry.systemIndex];
     const measure = system?.measures[entry.measureIndex];
@@ -252,30 +341,16 @@ export class TabAudioPlayer {
       }
     }
 
-    // Schedule Vocal 1 & Vocal 2 tracks
+    // Schedule Vocal 1 & Vocal 2 tracks (with cross-barline ties already merged)
     if (!this.muteVocals) {
-      const vocalCapoOffset = this.computeVocalCapoOffset(system.keySignature);
-      if (measure.vocals1) {
-        this.scheduleVocalNotes(
-          measure.vocals1,
-          entry,
-          system.keySignature,
-          vocalCapoOffset,
-          secPerBeat,
-          0.11,
-          'triangle'
-        );
-      }
-      if (measure.vocals2) {
-        this.scheduleVocalNotes(
-          measure.vocals2,
-          entry,
-          system.keySignature,
-          vocalCapoOffset,
-          secPerBeat,
-          0.09,
-          'sine'
-        );
+      const vocalEvents = this.vocalsByMeasureIdx.get(measureTimelineIdx);
+      if (vocalEvents) {
+        for (const ev of vocalEvents) {
+          const when = this.beatToAudioTime(ev.startBeat);
+          if (when < this.ctx.currentTime - 0.05) continue;
+          const durSec = Math.max(0.07, ev.durationBeats * secPerBeat * 0.94);
+          this.playVocalTone(midiToFreq(ev.midi), when, durSec, ev.gainLevel, ev.wave);
+        }
       }
     }
   }
@@ -289,43 +364,17 @@ export class TabAudioPlayer {
     const capo = this.sheet.metadata.capoFret ?? 0;
     if (capo === 0 || !keySig) return capo;
 
-    // Infer the guitar's written shape tonic from the chord names (e.g. G, C, D, E, A)
     const guitarWrittenTonic = inferGuitarWrittenTonic(this.sheet);
     if (guitarWrittenTonic === null) return 0;
 
     const soundingGuitarTonic = ((guitarWrittenTonic + capo) % 12 + 12) % 12;
-    // If vocal key signature matches the sounding guitar key (concert pitch), no extra capo shift needed
     if (keySig.majorTonicSemitone === soundingGuitarTonic) {
       return 0;
     }
-    // If vocal key matches the guitar's written shape key, shift vocals by capo to match sounding guitar
     if (keySig.majorTonicSemitone === guitarWrittenTonic) {
       return capo;
     }
-    // Otherwise assume vocal key signature is already the intended concert pitch
     return 0;
-  }
-
-  private scheduleVocalNotes(
-    notes: VocalNote[],
-    entry: ScheduledMeasure,
-    keySig: import('../model/keys').KeySignature | undefined,
-    vocalCapoOffset: number,
-    secPerBeat: number,
-    gainLevel: number,
-    wave: OscillatorType
-  ): void {
-    if (!this.ctx) return;
-    for (const note of notes) {
-      if (note.isTie || note.pitch === null) continue;
-      const slotBeat = entry.startTimeBeat + note.startSlot / entry.slotsPerBeat;
-      const when = this.beatToAudioTime(slotBeat);
-      if (when < this.ctx.currentTime - 0.05) continue;
-
-      const durSec = Math.max(0.08, (note.durationSlots / entry.slotsPerBeat) * secPerBeat * 0.92);
-      const midi = vocalPitchToMidi(note.pitch, keySig, note.accidental, vocalCapoOffset);
-      this.playVocalTone(midiToFreq(midi), when, durSec, gainLevel, wave);
-    }
   }
 
   private triggerGuitarEvent(
@@ -477,17 +526,19 @@ export class TabAudioPlayer {
     filter.type = 'lowpass';
     filter.frequency.value = 1600;
 
+    const attackEnd = when + 0.012;
+    const releaseStart = when + Math.max(0.02, durSec - 0.035);
     gain.gain.setValueAtTime(0.0001, when);
-    gain.gain.linearRampToValueAtTime(volume, when + 0.025);
-    gain.gain.setValueAtTime(volume * 0.85, when + Math.max(0.03, durSec - 0.04));
-    gain.gain.exponentialRampToValueAtTime(0.0008, when + durSec + 0.04);
+    gain.gain.linearRampToValueAtTime(volume, attackEnd);
+    gain.gain.linearRampToValueAtTime(volume * 0.82, releaseStart);
+    gain.gain.exponentialRampToValueAtTime(0.0008, when + durSec + 0.035);
 
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(this.ctx.destination);
 
     osc.start(when);
-    osc.stop(when + durSec + 0.05);
+    osc.stop(when + durSec + 0.045);
   }
 
   private startPlayheadLoop(): void {

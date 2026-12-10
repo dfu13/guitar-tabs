@@ -415,17 +415,19 @@ function computeEffectiveSlots(measure: Measure, baseSlots: number): number {
   let maxSlot = baseSlots;
   if (measure.guitar) {
     for (const s of measure.guitar) {
-      if (s.position + 1 > maxSlot) maxSlot = Math.ceil(s.position + 1);
+      if (s.position + 0.5 > maxSlot) maxSlot = Math.ceil(s.position + 0.5);
     }
   }
   if (measure.vocals1) {
     for (const n of measure.vocals1) {
-      if (n.startSlot + 1 > maxSlot) maxSlot = Math.ceil(n.startSlot + 1);
+      const endPos = n.startSlot + Math.min(1, n.durationSlots);
+      if (endPos > maxSlot) maxSlot = Math.ceil(endPos);
     }
   }
   if (measure.vocals2) {
     for (const n of measure.vocals2) {
-      if (n.startSlot + 1 > maxSlot) maxSlot = Math.ceil(n.startSlot + 1);
+      const endPos = n.startSlot + Math.min(1, n.durationSlots);
+      if (endPos > maxSlot) maxSlot = Math.ceil(endPos);
     }
   }
   return maxSlot;

@@ -1,6 +1,7 @@
 import './style.css';
 import type { CatalogEntry, ParsedSheet, ViewMode } from './model/types';
 import { parseSheet } from './parser/sheetParser';
+import { formatSheetSource } from './parser/sheetFormatter';
 import { getSlotX, renderSheetToSvgs, type RenderedSystem } from './renderer/svgEngraver';
 import { TabAudioPlayer, type PlayheadPosition } from './audio/player';
 import { renderSyntaxGuideContent } from './ui/syntaxGuide';
@@ -8,12 +9,21 @@ import { renderSyntaxGuideContent } from './ui/syntaxGuide';
 const NEW_SHEET_TEMPLATE = `n=4
 g=2
 c=0
-_Intro
-g=[(G)320033]145-4-5-6-145-4-5-6|[(Em7)022033]145-4-5-6-145-4-5-6|[(Cadd9)x32033]245-4-5-6-245-4-5-6|[(D)xx0232]345-4-5-6-3>6
-_Verse 1
-g=[(G)320033]1>6--6>1-x-1>6-6>1|[(Em7)022033]1>6--6>1-x-1>6-6>1|[(Cadd9)x32033]2>6--6>2-x-2>6-6>2|[(D)xx0232]3>6--6>3-x-3>6-6>3
-v=b5(1,2)d5(3,4)e5(5,6)d5(7,8)|-(1,2)b5(3,4)a5(5,8)|c5(1,2)b5(3,4)a5(5,6)g(7,8)|a5(1,8)
-l=Write your own cus-tom|gui-tar tab|right here in the|app
+bpm=96
+
+# Chord definitions (Low E -> High e)
+@G     = 320033
+@Em7   = 022033
+@Cadd9 = x32033
+@D     = xx0232
+
+[Intro]
+g = [G] 145-4 - 5-6 - 145-4 - 5-6 | [Em7] 145-4 - 5-6 - 145-4 - 5-6 | [Cadd9] 245-4 - 5-6 - 245-4 - 5-6 | [D] 345-4 - 5-6 - 3>6
+
+[Verse 1]
+g = [G] 1>6- - 6>1-x - 1>6-6>1 | [Em7] 1>6- - 6>1-x - 1>6-6>1 | [Cadd9] 2>6- - 6>2-x - 2>6-6>2 | [D] 3>6- - 6>3-x - 3>6-6>3
+v = b5(1,2) d5(3,4) e5(5,6) d5(7,8) | -(1,2) b5(3,4) a5(5,8) | c5(1,2) b5(3,4) a5(5,6) g(7,8) | a5(1,8)
+l = Write your own cus-tom | gui-tar tab | right here in the | app
 `;
 
 type FilterType = 'all' | 'vocals' | 'tab' | 'duet';
@@ -102,6 +112,7 @@ const el = {
   sheetTitle: document.getElementById('sheetTitle') as HTMLElement,
   sheetArtist: document.getElementById('sheetArtist') as HTMLElement,
   sheetMetaBadges: document.getElementById('sheetMetaBadges') as HTMLElement,
+  sectionJumpBar: document.getElementById('sectionJumpBar') as HTMLElement,
   sheetSystems: document.getElementById('sheetSystems') as HTMLElement,
 
   pageNavBar: document.getElementById('pageNavBar') as HTMLElement,
@@ -115,6 +126,7 @@ const el = {
   editorArtistInput: document.getElementById('editorArtistInput') as HTMLInputElement,
   tabSourceTextarea: document.getElementById('tabSourceTextarea') as HTMLTextAreaElement,
   editorDiagnostics: document.getElementById('editorDiagnostics') as HTMLElement,
+  btnEditorFormat: document.getElementById('btnEditorFormat') as HTMLButtonElement,
   btnEditorCopy: document.getElementById('btnEditorCopy') as HTMLButtonElement,
   btnEditorDownload: document.getElementById('btnEditorDownload') as HTMLButtonElement,
   btnEditorReset: document.getElementById('btnEditorReset') as HTMLButtonElement,
@@ -229,7 +241,12 @@ function parseAndRenderSheet(): void {
   el.sheetArtist.textContent = parsed.artist ?? '';
   el.sheetArtist.hidden = !parsed.artist;
 
-  const { beatsPerMeasure, granularity, capoRaw } = parsed.metadata;
+  const { beatsPerMeasure, granularity, capoRaw, bpm } = parsed.metadata;
+  if (bpm) {
+    player.setBpm(bpm);
+    el.bpmInput.value = String(player.getBpm());
+  }
+
   const totalMeasures = parsed.lines.reduce((sum, l) => sum + l.measures.length, 0);
   const badges: string[] = [];
 
@@ -253,9 +270,34 @@ function parseAndRenderSheet(): void {
     },
   });
 
+  renderSectionJumpBar(parsed);
   mountSystemsInCurrentMode();
   renderDiagnostics(parsed);
   updateDirtyState();
+}
+
+function renderSectionJumpBar(sheet: ParsedSheet): void {
+  const labeled = sheet.lines.filter((l) => Boolean(l.sectionLabel));
+  if (labeled.length < 2) {
+    el.sectionJumpBar.hidden = true;
+    el.sectionJumpBar.innerHTML = '';
+    return;
+  }
+
+  el.sectionJumpBar.hidden = false;
+  el.sectionJumpBar.innerHTML = '';
+
+  for (const sys of labeled) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'section-jump-pill';
+    btn.textContent = sys.sectionLabel!;
+    btn.addEventListener('click', () => {
+      const targetSvg = state.renderedSystems[sys.index]?.svg;
+      targetSvg?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    el.sectionJumpBar.appendChild(btn);
+  }
 }
 
 function mountSystemsInCurrentMode(): void {
@@ -687,6 +729,17 @@ function bindEvents(): void {
 
   el.btnToggleEditor.addEventListener('click', () => applyEditorVisibility(!state.editorOpen));
   el.btnEditorClose.addEventListener('click', () => applyEditorVisibility(false));
+
+  el.btnEditorFormat.addEventListener('click', () => {
+    const formatted = formatSheetSource(el.tabSourceTextarea.value);
+    state.currentRawText = formatted;
+    el.tabSourceTextarea.value = formatted;
+    parseAndRenderSheet();
+    el.btnEditorFormat.textContent = 'Formatted!';
+    setTimeout(() => {
+      el.btnEditorFormat.textContent = 'Format';
+    }, 1400);
+  });
 
   el.btnEditorCopy.addEventListener('click', async () => {
     try {

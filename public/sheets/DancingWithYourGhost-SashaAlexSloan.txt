@@ -1,14 +1,24 @@
 n=4
 g=2
 c=4
-_Intro
-g=[(E)XX2000]3--456--[(D#aug)xx1003]3--456-|[(G)xx0003]3--456--[(C)xx2010]3--456-2.2-|[(Am)x02210]2--456--[(E)XX2000]3--456-|[(C)x32010]2--456--456--456-
-_Verse1
-g=[(E)XX2000]3--456--[(D#aug)xx1003]3--456-|[(G)xx0003]3--456--[(C)xx2010]3--456-2.2-|[(Am)x02210]2--456--[(E)XX2000]3--456-|[(C)x32010]2--456--456--456-
-t=Yelling at the sky|Screaming at the world|baby whyd you go away I'm still your|girl
-_
-g=[(E)XX2000]3--456--[(D#aug)xx1003]3--456-|[(G)xx0003]3--456--[(C)xx2010]3--456-2.2-|[(Am)x02210]2--456--[(E)XX2000]3--456-|[(C)x32010]2--456--456--[(E)022000]456-
-t=Holding on too tight|Head up in the clouds|Heaven only knows where you are|now
-_
-g=[(Am)x02210]2--456--[(G)320033]1--456|[(C)x32010]2--456--456--[(Em)022000]456|[(Am)x02210]2--456--[(G)320033]1--456|[(C)x32010]2--456--456--456
-t=How do I love         How do I love|again|How do I trust         How do I trust|again                                       I stay up
+
+# Chord definitions (Low E -> High e)
+@E     = XX2000
+@D#aug = xx1003
+@G     = xx0003
+@C     = x32010
+@Am    = x02210
+@Em    = 022000
+
+[Intro]
+g = [E] 3- - 456- - [D#aug] 3- - 456- | [G] 3- - 456- - [(C)xx2010] 3- - 456-2.2 -  | [Am] 2- - 456- - [E] 3- - 456- | [C] 2- - 456- - 456- - 456-
+
+[Verse 1]
+g = [E] 3- - 456- - [D#aug] 3- - 456- | [G] 3- - 456- - [(C)xx2010] 3- - 456-2.2 -  | [Am] 2- - 456- - [E] 3- - 456- | [C] 2- - 456- - 456- - 456-
+t = Yelling at the sky | Screaming at the world | baby whyd you go away I'm still your | girl
+
+g = [E] 3- - 456- - [D#aug] 3- - 456- | [G] 3- - 456- - [(C)xx2010] 3- - 456-2.2 -  | [Am] 2- - 456- - [E] 3- - 456- | [C] 2- - 456- - 456- - [(E)022000] 456-
+t = Holding on too tight | Head up in the clouds | Heaven only knows where you are | now
+
+g = [Am] 2- - 456- - [(G)320033] 1- - 456 | [C] 2- - 456- - 456- - [Em] 456 | [Am] 2- - 456- - [(G)320033] 1- - 456 | [C] 2- - 456- - 456- - 456
+t = How do I love         How do I love | again | How do I trust         How do I trust | again                                       I stay up

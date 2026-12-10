@@ -25,39 +25,179 @@ const HEX_FRETS: Record<string, string> = {
   f: '15',
 };
 
+const TRACK_KEYS = new Set(['g', 'v', 'v1', 'v2', 'l', 'l1', 'l2', 't']);
+
+interface RawSystemBlock {
+  sectionLabel?: string;
+  lines: { text: string; lineNum: number }[];
+}
+
 /**
  * Parse a complete GuitarSheet .txt file into a structured, typed ParsedSheet model.
- * 100% backward-compatible with the legacy format while also extracting section headers
- * (e.g., "_Intro", "_Chorus") and surfacing non-fatal syntax warnings.
+ *
+ * Supports both the modern readable syntax:
+ *   - `@ChordName = 320033` reusable chord definitions in the header
+ *   - Optional `title=`, `artist=`, `bpm=` metadata
+ *   - `#` or `//` comment lines anywhere
+ *   - `[Section Name]` standalone section headers, `---` dividers, and blank-line system breaks
+ *   - Free whitespace / beat-grouping spaces inside `g=`, `v=`, and `l=`
+ *
+ * And stays 100% backward-compatible with legacy `_`, `_Section`, and `[(Name)frets]` files.
  */
 export function parseSheet(
   rawText: string,
-  title = 'Untitled Sheet',
-  artist?: string
+  fallbackTitle = 'Untitled Sheet',
+  fallbackArtist?: string
 ): ParsedSheet {
   const warnings: ParseWarning[] = [];
   const normalized = rawText.replace(/\r\n?/g, '\n');
-  const blocks = normalized.split('_');
+  const rawLines = normalized.split('\n');
 
-  const metadata = parseMetadata(blocks[0] ?? '', warnings);
+  const metadata: SongMetadata = {
+    beatsPerMeasure: 4,
+    granularity: 2,
+    capoRaw: '0',
+    capoFret: 0,
+    chords: {},
+  };
+
+  let inHeader = true;
+  const blocks: RawSystemBlock[] = [];
+  let currentBlock: RawSystemBlock | null = null;
+
+  const flushBlock = () => {
+    if (currentBlock && (currentBlock.lines.length > 0 || currentBlock.sectionLabel)) {
+      blocks.push(currentBlock);
+    }
+    currentBlock = null;
+  };
+
+  const ensureBlock = (): RawSystemBlock => {
+    if (!currentBlock) {
+      currentBlock = { lines: [] };
+    }
+    return currentBlock;
+  };
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const lineNum = i + 1;
+    const trimmed = rawLines[i].trim();
+
+    // 1. Blank line: separates systems cleanly once tracks have been added
+    if (!trimmed) {
+      if (!inHeader && currentBlock && currentBlock.lines.length > 0) {
+        flushBlock();
+      }
+      continue;
+    }
+
+    // 2. Comment line (# or //)
+    if (trimmed.startsWith('#') || trimmed.startsWith('//')) {
+      continue;
+    }
+
+    // 3. Chord definition line (`@G = 320033`), allowed in header or anywhere between systems
+    if (trimmed.startsWith('@') && trimmed.includes('=')) {
+      parseChordDefinitionLine(trimmed, lineNum, metadata.chords, warnings);
+      continue;
+    }
+
+    // 4. Legacy `_` or `_Section` divider
+    if (trimmed.startsWith('_')) {
+      inHeader = false;
+      flushBlock();
+      const afterUnderscore = trimmed.slice(1).trim();
+      currentBlock = {
+        sectionLabel: afterUnderscore ? formatSectionLabel(afterUnderscore) : undefined,
+        lines: [],
+      };
+      continue;
+    }
+
+    // 5. Modern `[Section Name]` divider (standalone line in brackets, no '=')
+    const sectionMatch = trimmed.match(/^\[([^\]]+)\]$/);
+    if (sectionMatch && !trimmed.includes('=')) {
+      inHeader = false;
+      flushBlock();
+      currentBlock = {
+        sectionLabel: formatSectionLabel(sectionMatch[1].trim()),
+        lines: [],
+      };
+      continue;
+    }
+
+    // 6. Modern `---` unlabeled system divider
+    if (/^-{3,}$/.test(trimmed)) {
+      inHeader = false;
+      flushBlock();
+      continue;
+    }
+
+    // 7. Header metadata lines (until we hit a system divider or a track key with pipe/notes)
+    const eq = trimmed.indexOf('=');
+    if (inHeader) {
+      if (eq > 0) {
+        const key = trimmed.slice(0, eq).trim().toLowerCase();
+        const val = trimmed.slice(eq + 1).trim();
+
+        // Distinguish header `g=2` (granularity) from guitar track `g=[G]...`
+        const isHeaderGranularity = key === 'g' && /^\d+(\.\d+)?$/.test(val);
+        if (
+          key === 'n' ||
+          isHeaderGranularity ||
+          key === 'c' ||
+          key === 'capo' ||
+          key === 'title' ||
+          key === 'artist' ||
+          key === 'bpm' ||
+          key === 'tempo'
+        ) {
+          applyHeaderField(key, val, lineNum, metadata, warnings);
+          continue;
+        }
+
+        // First track line encountered without a preceding divider -> leave header
+        if (TRACK_KEYS.has(key)) {
+          inHeader = false;
+          ensureBlock().lines.push({ text: trimmed, lineNum });
+          continue;
+        }
+      }
+      // Ignore stray text in header
+      continue;
+    }
+
+    // 8. Inside a system body
+    if (eq === -1) {
+      // Bare non-key line inside a block (legacy section label if none set yet)
+      const block = ensureBlock();
+      if (!block.sectionLabel && block.lines.length === 0) {
+        block.sectionLabel = formatSectionLabel(trimmed);
+      }
+      continue;
+    }
+
+    ensureBlock().lines.push({ text: trimmed, lineNum });
+  }
+
+  flushBlock();
+
+  // Finalize numeric capo offset
+  const capoMatch = metadata.capoRaw.match(/^-?\d+/);
+  metadata.capoFret = capoMatch ? parseInt(capoMatch[0], 10) : null;
+
+  // Build SystemLines
   const lines: SystemLine[] = [];
-
-  // Track approximate 1-based line number in raw text for helpful diagnostics.
-  let lineOffset = (blocks[0] ?? '').split('\n').length;
-
-  for (let b = 1; b < blocks.length; b++) {
-    const rawBlock = blocks[b];
-    const blockLines = rawBlock.split('\n');
-    const system = parseSystemBlock(blockLines, lines.length, lineOffset, warnings);
+  for (const block of blocks) {
+    const system = buildSystemLine(block, lines.length, metadata.chords, warnings);
     if (system) {
       lines.push(system);
     }
-    lineOffset += blockLines.length - 1;
   }
 
   return {
-    title,
-    artist,
+    title: metadata.title || fallbackTitle,
+    artist: metadata.artist ?? fallbackArtist,
     metadata,
     lines,
     warnings,
@@ -65,53 +205,74 @@ export function parseSheet(
   };
 }
 
-function parseMetadata(headerBlock: string, warnings: ParseWarning[]): SongMetadata {
-  let beatsPerMeasure = 4;
-  let granularity = 2;
-  let capoRaw = '0';
-
-  const headerLines = headerBlock.split('\n');
-  headerLines.forEach((rawLine, idx) => {
-    const trimmed = rawLine.trim();
-    if (!trimmed) return;
-    const eq = trimmed.indexOf('=');
-    if (eq === -1) return;
-
-    const key = trimmed.slice(0, eq).trim().toLowerCase();
-    const val = trimmed.slice(eq + 1).trim();
-
-    if (key === 'n') {
-      const parsed = Number(val);
-      if (Number.isFinite(parsed) && parsed > 0) {
-        beatsPerMeasure = parsed;
-      } else {
-        warnings.push({ line: idx + 1, message: `Invalid beats per measure "n=${val}", defaulting to 4.` });
-      }
-    } else if (key === 'g') {
-      const parsed = Number(val);
-      if (Number.isFinite(parsed) && parsed > 0) {
-        granularity = parsed;
-      } else {
-        warnings.push({ line: idx + 1, message: `Invalid granularity "g=${val}", defaulting to 2.` });
-      }
-    } else if (key === 'c') {
-      capoRaw = val || '0';
+function applyHeaderField(
+  key: string,
+  val: string,
+  lineNum: number,
+  metadata: SongMetadata,
+  warnings: ParseWarning[]
+): void {
+  if (key === 'n') {
+    const parsed = Number(val);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      metadata.beatsPerMeasure = parsed;
+    } else {
+      warnings.push({ line: lineNum, message: `Invalid beats per measure "n=${val}", defaulting to 4.` });
     }
-  });
-
-  const capoMatch = capoRaw.match(/^-?\d+/);
-  const capoFret = capoMatch ? parseInt(capoMatch[0], 10) : null;
-
-  return { beatsPerMeasure, granularity, capoRaw, capoFret };
+  } else if (key === 'g') {
+    const parsed = Number(val);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      metadata.granularity = parsed;
+    } else {
+      warnings.push({ line: lineNum, message: `Invalid granularity "g=${val}", defaulting to 2.` });
+    }
+  } else if (key === 'c' || key === 'capo') {
+    metadata.capoRaw = val || '0';
+  } else if (key === 'title') {
+    if (val) metadata.title = val;
+  } else if (key === 'artist') {
+    if (val) metadata.artist = val;
+  } else if (key === 'bpm' || key === 'tempo') {
+    const parsed = parseInt(val, 10);
+    if (Number.isFinite(parsed) && parsed >= 30 && parsed <= 260) {
+      metadata.bpm = parsed;
+    } else {
+      warnings.push({ line: lineNum, message: `Invalid tempo "${key}=${val}".` });
+    }
+  }
 }
 
-function parseSystemBlock(
-  blockLines: string[],
+function parseChordDefinitionLine(
+  trimmed: string,
+  lineNum: number,
+  chords: Record<string, ChordVoicing>,
+  warnings: ParseWarning[]
+): void {
+  const eq = trimmed.indexOf('=');
+  const name = trimmed.slice(1, eq).trim();
+  const fretRaw = trimmed.slice(eq + 1).replace(/\s+/g, '');
+
+  if (!name) {
+    warnings.push({ line: lineNum, message: `Missing chord name in "${trimmed}".` });
+    return;
+  }
+  if (!fretRaw) {
+    warnings.push({ line: lineNum, message: `Missing fret voicing for chord "@${name}".` });
+    return;
+  }
+
+  chords[name] = {
+    name,
+    frets: parseFretString(fretRaw),
+  };
+}
+
+function buildSystemLine(
+  block: RawSystemBlock,
   systemIndex: number,
-  startLineNumber: number,
+  chordDefs: Record<string, ChordVoicing>,
   warnings: ParseWarning[]
 ): SystemLine | null {
-  let sectionLabel: string | undefined;
   const measures: Measure[] = [];
 
   const ensureMeasure = (idx: number): Measure => {
@@ -121,43 +282,33 @@ function parseSystemBlock(
     return measures[idx];
   };
 
-  // Pending lyrics to attach after all tracks in the block are read (in case l= appears before v=).
   const pendingLyrics1 = new Map<number, string>();
   const pendingLyrics2 = new Map<number, string>();
 
-  blockLines.forEach((rawLine, offset) => {
-    const trimmed = rawLine.trim();
-    if (!trimmed) return;
+  for (const { text, lineNum } of block.lines) {
+    const eq = text.indexOf('=');
+    if (eq === -1) continue;
 
-    const eq = trimmed.indexOf('=');
-    if (eq === -1) {
-      // Non key=value line right after '_' is a section rehearsal header (e.g., "Intro", "Verse1", "Chorus").
-      if (!sectionLabel) {
-        sectionLabel = formatSectionLabel(trimmed);
-      }
-      return;
-    }
-
-    const key = trimmed.slice(0, eq).trim().toLowerCase();
-    const value = trimmed.slice(eq + 1).trim();
+    const key = text.slice(0, eq).trim().toLowerCase();
+    const value = text.slice(eq + 1).trim();
     const measureParts = value.split('|');
 
     measureParts.forEach((measureText, mIdx) => {
       const measure = ensureMeasure(mIdx);
       switch (key) {
         case 'g':
-          measure.guitar = parseGuitarMeasure(measureText, startLineNumber + offset, warnings);
+          measure.guitar = parseGuitarMeasure(measureText, lineNum, chordDefs, warnings);
           break;
         case 'v':
         case 'v1':
-          measure.vocals1 = parseVocalMeasure(measureText, startLineNumber + offset, warnings);
+          measure.vocals1 = parseVocalMeasure(measureText, lineNum, warnings);
           break;
         case 'l':
         case 'l1':
           pendingLyrics1.set(mIdx, measureText);
           break;
         case 'v2':
-          measure.vocals2 = parseVocalMeasure(measureText, startLineNumber + offset, warnings);
+          measure.vocals2 = parseVocalMeasure(measureText, lineNum, warnings);
           break;
         case 'l2':
           pendingLyrics2.set(mIdx, measureText);
@@ -167,14 +318,13 @@ function parseSystemBlock(
           break;
         default:
           warnings.push({
-            line: startLineNumber + offset,
+            line: lineNum,
             message: `Unknown track key "${key}" ignored.`,
           });
       }
     });
-  });
+  }
 
-  // Attach lyrics to their corresponding vocal tracks.
   pendingLyrics1.forEach((lyricText, mIdx) => {
     const measure = measures[mIdx];
     if (measure?.vocals1) {
@@ -188,7 +338,7 @@ function parseSystemBlock(
     }
   });
 
-  if (measures.length === 0 && !sectionLabel) {
+  if (measures.length === 0 && !block.sectionLabel) {
     return null;
   }
 
@@ -229,7 +379,7 @@ function parseSystemBlock(
 
   return {
     index: systemIndex,
-    sectionLabel,
+    sectionLabel: block.sectionLabel,
     measures,
     hasGuitar,
     hasVocals1,
@@ -240,11 +390,10 @@ function parseSystemBlock(
   };
 }
 
-function formatSectionLabel(raw: string): string {
-  // Turn "Verse1" -> "Verse 1", "prechorus" -> "Pre-Chorus", keep custom labels legible.
+export function formatSectionLabel(raw: string): string {
   const cleaned = raw
     .replace(/([a-zA-Z])(\d+)$/, '$1 $2')
-    .replace(/^prechorus$/i, 'Pre-Chorus');
+    .replace(/^pre[- ]?chorus$/i, 'Pre-Chorus');
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
 
@@ -273,21 +422,13 @@ function normalizeVocalRange(minTone: number, maxTone: number): ToneRange {
 /**
  * Parse a single measure of guitar tablature (`g=...`).
  *
- * Syntax:
- * - Slots separated by '-'
- * - Optional chord prefix: `[(ChordName)frets]` or `[()frets]` (6 chars, low E to high e; a-f = 10-15; '.' = unchanged)
- * - Optional '+' prefix: grace / off-grid half-step note at `currentSlot - 0.5` without advancing slot counter
- * - Events:
- *   - `1`..`6` = pluck string
- *   - `3>6` / `6>1` = strum arrow from start to end string
- *   - `5<6` / `1<3` = soft / return strum arrow
- *   - `5.1` or `(6.10)` = override fret circled on string
- *   - `x` or `(2.x)` = percussive slap / mute (defaults to string 1)
- *   - `y` or `(2.y)` = body tap / percussive box (defaults to string 1)
+ * Whitespace inside a measure is completely ignored so you can group beats freely:
+ *   `g = [G] 145-45 - 45-45 - 45-45 | [Em7] 145-45 - 45-45`
  */
 export function parseGuitarMeasure(
   rawMeasure: string,
   lineNum: number,
+  chordDefs: Record<string, ChordVoicing>,
   warnings: ParseWarning[]
 ): GuitarSlot[] {
   const cleaned = rawMeasure.replace(/\s+/g, '');
@@ -301,12 +442,12 @@ export function parseGuitarMeasure(
     let token = rawToken;
     let chord: ChordVoicing | undefined;
 
-    // 1. Extract optional chord diagram prefix: [(Name)frets]
+    // 1. Extract optional chord reference (`[G]`) or inline diagram (`[(G)320033]`, `[()....3.]`)
     if (token.startsWith('[')) {
       const closeBracket = token.indexOf(']');
       if (closeBracket > 0) {
         const chordInner = token.slice(1, closeBracket);
-        chord = parseChordVoicing(chordInner);
+        chord = resolveChordToken(chordInner, chordDefs, lineNum, warnings);
         token = token.slice(closeBracket + 1);
       } else {
         warnings.push({ line: lineNum, message: `Unclosed chord bracket in "${rawToken}".` });
@@ -335,20 +476,54 @@ export function parseGuitarMeasure(
   return slots;
 }
 
-function parseChordVoicing(chordInner: string): ChordVoicing {
-  let name: string | undefined;
-  let fretStr = chordInner;
-
+function resolveChordToken(
+  chordInner: string,
+  chordDefs: Record<string, ChordVoicing>,
+  lineNum: number,
+  warnings: ParseWarning[]
+): ChordVoicing {
+  // Inline explicit form: `[(Name)frets]` or `[()frets]`
   if (chordInner.includes('(') && chordInner.includes(')')) {
     const openParen = chordInner.indexOf('(');
     const closeParen = chordInner.indexOf(')');
     if (closeParen > openParen) {
       const parsedName = chordInner.slice(openParen + 1, closeParen).trim();
-      if (parsedName) name = parsedName;
-      fretStr = chordInner.slice(closeParen + 1);
+      const fretStr = chordInner.slice(closeParen + 1);
+      return {
+        name: parsedName || undefined,
+        frets: parseFretString(fretStr),
+      };
     }
   }
 
+  // Named reference to a header `@ChordName = frets` definition
+  const defined = chordDefs[chordInner];
+  if (defined) {
+    return {
+      name: defined.name,
+      frets: [...defined.frets],
+    };
+  }
+
+  // Unnamed bare 6-character fret string like `[....3.]` or `[320033]`
+  if (/^[0-9a-fxX.]{6}$/.test(chordInner)) {
+    return {
+      frets: parseFretString(chordInner),
+    };
+  }
+
+  // Fallback: warn about missing `@Chord` definition but still display the chord label
+  warnings.push({
+    line: lineNum,
+    message: `Chord "[${chordInner}]" is not defined. Add "@${chordInner} = xxxxxx" in the header.`,
+  });
+  return {
+    name: chordInner,
+    frets: [null, null, null, null, null, null],
+  };
+}
+
+function parseFretString(fretStr: string): (string | null)[] {
   const frets: (string | null)[] = [];
   for (let i = 0; i < 6; i++) {
     const ch = fretStr[i];
@@ -363,21 +538,17 @@ function parseChordVoicing(chordInner: string): ChordVoicing {
       }
     }
   }
-
-  return { name, frets };
+  return frets;
 }
 
 function parseGuitarEvents(token: string): GuitarEvent[] {
   if (!token) return [];
 
-  // Fast path for bare single-event 3-char tokens: "3>6", "5<6", "5.1"
   const bareEvent = tryParseCompoundExpression(token);
   if (bareEvent) {
     return [bareEvent];
   }
 
-  // General tokenizer supporting concatenated digits, x/y, and parenthesized sub-expressions:
-  // e.g. "145", "3(6.5)", "(5.11)(6.10)", "x(3>5)", "(1.8)(2.y)", "x45(6.2)"
   const events: GuitarEvent[] = [];
   let i = 0;
   while (i < token.length) {
@@ -407,7 +578,6 @@ function parseGuitarEvents(token: string): GuitarEvent[] {
 }
 
 function tryParseCompoundExpression(expr: string): GuitarEvent | null {
-  // Strum arrow: "1>6" or "6>1"
   const strumMatch = expr.match(/^([1-6])([><])([1-6])$/);
   if (strumMatch) {
     return {
@@ -418,7 +588,6 @@ function tryParseCompoundExpression(expr: string): GuitarEvent | null {
     };
   }
 
-  // Fret override or positioned percussion: "5.1", "6.10", "2.x", "2.y"
   const dotMatch = expr.match(/^([1-6])\.([a-zA-Z0-9]+)$/);
   if (dotMatch) {
     const str = parseInt(dotMatch[1], 10);
@@ -435,13 +604,7 @@ function tryParseCompoundExpression(expr: string): GuitarEvent | null {
 
 /**
  * Parse a vocal melody measure (`v=`, `v1=`, `v2=`).
- *
- * Note pitch convention preserved from the original engine:
- * `staffPos = ((letterCode - 'c') + 7 * (octave - 4)) / 2`
- * where default octave = 4. Thus:
- *   c4 = 0.0 (Middle C), d4 = 0.5, e4 = 1.0 (bottom treble line),
- *   f4 = 1.5, g4 = 2.0, a5 = 2.5, b5 = 3.0, c5 = 3.5, d5 = 4.0,
- *   e5 = 4.5, f5 = 5.0 (top treble line), g5 = 5.5, a6 = 6.0, b6 = 6.5.
+ * Whitespace is ignored so notes can be spaced out cleanly by beat.
  */
 export function parseVocalMeasure(
   rawMeasure: string,
@@ -502,13 +665,9 @@ export function parseVocalMeasure(
     });
   }
 
-  // Always return sorted by numeric startSlot (fixes JS object-key ordering bug on fractional slots!).
   return Array.from(noteMap.values()).sort((a, b) => a.startSlot - b.startSlot);
 }
 
-/**
- * Convert legacy vocal pitch string (e.g., "e", "a5", "g3", "c5") to staff-line coordinate.
- */
 export function parseVocalPitch(rawTone: string): number | null {
   const match = rawTone.toLowerCase().match(/^([a-g])(\d)?$/);
   if (!match) return null;
@@ -517,9 +676,6 @@ export function parseVocalPitch(rawTone: string): number | null {
   return (letter.charCodeAt(0) - 'c'.charCodeAt(0) + 7 * (octave - 4)) / 2;
 }
 
-/**
- * Split hyphenated lyrics ("fo-o-or" -> ["fo", "-o", "-or"]) and attach to non-tie vocal notes in order.
- */
 function attachLyrics(notes: VocalNote[], rawLyrics: string): void {
   const expanded = rawLyrics.split('-').join(' -').trim();
   if (!expanded) return;

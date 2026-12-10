@@ -188,6 +188,8 @@
                 <div id="sheetMetaBadges" class="sheet-meta-badges"></div>
               </header>
 
+              <nav id="sectionJumpBar" class="section-jump-bar" aria-label="Jump to song section" hidden></nav>
+
               <div id="sheetSystems" class="sheet-systems"></div>
 
               <footer id="sheetFooterHint" class="sheet-footer-hint">
@@ -211,6 +213,7 @@
                 <span id="editorDirtyDot" class="dirty-indicator" hidden>Modified</span>
               </div>
               <div class="editor-actions">
+                <button id="btnEditorFormat" class="btn-ghost" type="button" title="Format with @chord definitions, beat spacing, and [Section] markers">Format</button>
                 <button id="btnEditorCopy" class="btn-ghost" type="button" title="Copy raw tab text">Copy</button>
                 <button id="btnEditorDownload" class="btn-ghost" type="button" title="Download as .txt">Export .txt</button>
                 <button id="btnEditorReset" class="btn-ghost" type="button" title="Revert to loaded file">Reset</button>

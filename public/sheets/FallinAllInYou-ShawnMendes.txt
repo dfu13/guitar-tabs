@@ -1,17 +1,23 @@
-﻿n=4
+n=4
 g=4
 c=1
-_
-g=[(G)300000]145----x--145------x|[(G)300000]145----x--145------x
-_
-g=[(G)300000]145----x--145------x|[(G)300000]145----x--145------x
-v=b5(3,4)b5(5,7)g(8)a5(9)b5(10)b5(11,14)g(15,16)|-(1,2)b5(3,4)b5(5,6)g(7)g(8)g(9)a5(10)b5(11,14)g(15,16)
-l=Sun-rise with you on my chest|No blinds in the place where I live
-_
-g=[(Em)022000]134----x--134------x|[(Em)022000]134----x--134------x
-v=b5(3,4)b5(5,6)g(7)g(8)a5(9)b5(10)b5(11,13)g(14)g(15)g(16)|g(1)g(2)g(3)g(4)g(5)g(6)g(7)g(8)a5(9)b5(10)b5(11,14)g(15,16)
-l=Day break o-pen yo-ur eyes cause this was|on-ly ev-er meant to be for o-ne night still
-_
-g=[(C)x32010]256----x--256------x|[(D)xx0232]356----x--356------x
-v=d5(3,4)a5(5,6)g(7,8)d5(9,10)b5(11,12)a5(13,14)a5(15,16)|-(1,2)a5(3,4)a5(5,8)a5(9,10)a5(11,12)g(13,14)g(15,16)
-l=we're chang-in our mi-nds here|be yours be my-y dear
+
+# Chord definitions (Low E -> High e)
+@G  = 300000
+@Em = 022000
+@C  = x32010
+@D  = xx0232
+
+g = [G] 145--- - x--145- - --- - x | [G] 145--- - x--145- - --- - x
+
+g = [G] 145--- - x--145- - --- - x | [G] 145--- - x--145- - --- - x
+v = b5(3,4) b5(5,7) g(8) a5(9) b5(10) b5(11,14) g(15,16) | -(1,2) b5(3,4) b5(5,6) g(7) g(8) g(9) a5(10) b5(11,14) g(15,16)
+l = Sun-rise with you on my chest | No blinds in the place where I live
+
+g = [Em] 134--- - x--134- - --- - x | [Em] 134--- - x--134- - --- - x
+v = b5(3,4) b5(5,6) g(7) g(8) a5(9) b5(10) b5(11,13) g(14) g(15) g(16) | g(1) g(2) g(3) g(4) g(5) g(6) g(7) g(8) a5(9) b5(10) b5(11,14) g(15,16)
+l = Day break o-pen yo-ur eyes cause this was | on-ly ev-er meant to be for o-ne night still
+
+g = [C] 256--- - x--256- - --- - x | [D] 356--- - x--356- - --- - x
+v = d5(3,4) a5(5,6) g(7,8) d5(9,10) b5(11,12) a5(13,14) a5(15,16) | -(1,2) a5(3,4) a5(5,8) a5(9,10) a5(11,12) g(13,14) g(15,16)
+l = we're chang-in our mi-nds here | be yours be my-y dear

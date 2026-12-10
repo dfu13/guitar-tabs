@@ -22,6 +22,12 @@ export interface SongMetadata {
   capoRaw: string;
   /** Parsed numeric capo offset in semitones if available, otherwise null. */
   capoFret: number | null;
+  /** Optional song metadata defined directly inside the .txt header. */
+  title?: string;
+  artist?: string;
+  bpm?: number;
+  /** Reusable chord definitions declared in the header via `@Name = frets`. */
+  chords: Record<string, ChordVoicing>;
 }
 
 export interface ChordVoicing {

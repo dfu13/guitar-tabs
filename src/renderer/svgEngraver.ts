@@ -52,7 +52,7 @@ const DEFAULT_SYSTEM_WIDTH = 940;
 const LEFT_MARGIN = 36;
 const RIGHT_MARGIN = 14;
 
-const SECTION_HEADER_HEIGHT = 24;
+const SECTION_HEADER_HEIGHT = 32;
 const TEXT_TRACK_HEIGHT = 22;
 
 const GUITAR_STRING_GAP = 12;
@@ -169,26 +169,44 @@ function renderSystemSvg(
       : `System ${system.index + 1}`,
   });
 
-  // 1. Section Rehearsal Mark (e.g., Intro, Verse 1, Chorus)
+  // 1. Section Rehearsal Mark (e.g., [Intro], [Verse 1], [Chorus], [Solo])
   if (system.sectionLabel && sectionY !== null) {
     const badgeG = createSvgEl('g', { class: 'section-mark' });
-    const labelText = createSvgEl('text', {
-      x: String(contentX),
-      y: String(sectionY + 15),
-      class: 'section-label-text',
-    });
-    labelText.textContent = system.sectionLabel;
-    badgeG.appendChild(labelText);
+    const labelStr = system.sectionLabel;
+    const pillW = Math.max(54, Math.round(labelStr.length * 7.8 + 18));
+    const pillH = 21;
+    const pillY = sectionY + 2;
 
-    // Subtle hairline accent rule extending from label
+    // Subtle full-width divider rule anchored to the right of the rehearsal badge
     const rule = createSvgEl('line', {
-      x1: String(contentX),
-      y1: String(sectionY + 20),
-      x2: String(contentX + Math.min(200, Math.max(52, system.sectionLabel.length * 8.5))),
-      y2: String(sectionY + 20),
+      x1: String(contentX + pillW + 10),
+      y1: String(pillY + pillH / 2),
+      x2: String(contentX + contentWidth),
+      y2: String(pillY + pillH / 2),
       class: 'section-label-rule',
     });
     badgeG.appendChild(rule);
+
+    // Crisp music-engraving framed rehearsal box
+    const pillRect = createSvgEl('rect', {
+      x: String(contentX),
+      y: String(pillY),
+      width: String(pillW),
+      height: String(pillH),
+      rx: '4',
+      class: 'section-label-box',
+    });
+    badgeG.appendChild(pillRect);
+
+    const labelText = createSvgEl('text', {
+      x: String(contentX + pillW / 2),
+      y: String(pillY + 14.5),
+      'text-anchor': 'middle',
+      class: 'section-label-text',
+    });
+    labelText.textContent = labelStr;
+    badgeG.appendChild(labelText);
+
     svg.appendChild(badgeG);
   }
 

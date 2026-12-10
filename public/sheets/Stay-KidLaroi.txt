@@ -1,47 +1,48 @@
 n=4
 g=2
 c=1
-_Intro
-g=[(F)]1.1-5.0-5.1-6.3---5.1|[(G)]1.3--5.0-5.1---4.0|[(Am)]2.0-5.0-5.1-6.3---5.1|[(Em)]1.0--5.0-5.1---4.0-4.2
-_
-g=[(F)]1.1-5.0-5.1-6.3---5.1|[(G)]1.3--5.0-5.1---4.0|[(Am)]2.0-5.0-5.1-6.3---5.1|[(Em)]1.0--5.0-5.1-5.0-4.0-4.2
-_
-g=[(F)]1.1-5.0-5.1-6.3---5.1|[(G)]1.3--5.0-5.1---4.0|[(Am)]2.0-5.0-5.1-6.3---5.1|[(Em)]1.0--5.0-5.1---4.0-4.2
-v=b5(1)b5(2)c5(3)g5(4,6)c5(7)b5(8)|b5(1)b5(2)b5(3)b5(4)b5(5)c5(6)c5(7)b5(8)|b5(1)c5(2)c5(3)g5(4,6)c5(7)b5(8)|b5(1)b5(2)b5(3)b5(4)b5(5)c5(6)c5(7)c5(8)
-l=I do the same thing I|told you that I ne-ver would I|told you I'd change e-ven|when I knew I ne-ver could I
-_
-g=[(F)]1.1-5.0-5.1-6.3---5.1|[(G)]1.3--5.0-5.1---4.0|[(Am)]2.0-5.0-5.1-6.3|
-v=b5(1)c5(2)c5(3)g5(4,6)c5(7)b5(8)|b5(1)b5(2)b5(3)b5(4)b5(5)c5(6)c5(7)b5(8)|b5(1)c5(2)c5(3)g5(4,6)c5(7)d5(8)|d5(1)b6(2,4)g5(5,8)
-l=know that I can't find no|-bo-dy else as good as you I|need you to stay need you|to stay-ay
-_
-g=[(F)]1--x-1---x|[(G)]1--x-1---x|[(Am)]2--x-2---x|[(Em)]1--x--x-x-x
-v=b5(2)e5(3,4)d5(5,6)d5(8)|-(1)d5(2,3)c5(4)d5(5,6)d5(7,8)|a5(1)b5(2)e5(3)c5(4)d5(5,6)c5(7)d5(8)|-(1)d5(2,3)c5(4)d5(5,6)d5(7,8)
-l=I get drunk wake|up I'm wast-ed|still I re-al-ize the time|that I wast-ed
-_
-g=[(F)]1--x-1---x|[(G)]1--x-1---x|[(Am)]2--x-2---x|[(Em)]1--x--x-x-x
-v=a5(1)b5(2)e5(3)c5(4)d5(5,6)c5(7)d5(8)|-(1)d5(2,3)c5(4)d5(5,6)d5(7,8)|g5(1,2)e5(3,4)g5(5,6)e5(7,8)|d5(1)d5(2)d5(3)e5(4)d5(5,6)c5(7,8)
-l=here I fe-el like you can't|feel the way I|I'll be fucked up|if you can't be right here
-_
-g=[(F)]1--x-1---x|[(G)]1--x-1---x|[(Am)]2--x-2---x|[(Em)]1--x-1---x
-v=c5(1,6)a5(7)e5(8)|-(1,4)|c5(1,6)a5(7)e5(8)|-(1,4)
-l=woah-oo-oh||oh-oo-oh|
-_
-g=[(F)]1--x-1---x|[(G)]1|[(Am)]|[(Em)]----x-x-x
-v=c5(1,6)a5(7)e5(8)|-(1,4)|g5(1,2)e5(3,4)g5(5,6)e5(7,8)|d5(1)d5(2)d5(3)e5(4)d5(5,6)c5(7,8)
-l=oh-oo-oh||I'll be fucked up|if you can't be right here
-_
-g=[(F)]1--x-1---x|[(G)]1--x-1---x|[(Am)]2--x-2---x|[(Em)]1--x--x-x-x
-v=b5(1)b5(2)c5(3)g5(4,6)c5(7)b5(8)|b5(1)b5(2)b5(3)b5(4)b5(5)c5(6)c5(7)b5(8)|b5(1)c5(2)c5(3)g5(4,6)c5(7)b5(8)|b5(1)b5(2)b5(3)b5(4)b5(5)c5(6)c5(7)c5(8)
-l=I do the same thing I|told you that I ne-ver would I|told you I'd change e-ven|when I knew I ne-ver could I
-_
-g=[(F)]1--x-1---x|[(G)]1--x-1---x|[(Am)]2--x-2---x|[(Em)]1----x-x-x
-v=b5(1)c5(2)c5(3)g5(4,6)c5(7)b5(8)|b5(1)b5(2)b5(3)b5(4)b5(5)c5(6)c5(7)b5(8)|b5(1)c5(2)c5(3)g5(4,6)c5(7)d5(8)|d5(1)b6(2,4)g5(5,8)
-l=know that I can't find no|-bo-dy else as good as you I|need you to stay need you|to stay-ay
-_
-g=[(F)]1--x-1---x|[(G)]1--x-1---x|[(Am)]2--x-2---x|[(Em)]1--x--x-x-x
-v=b5(1)b5(2)c5(3)g5(4,6)c5(7)b5(8)|b5(1)b5(2)b5(3)b5(4)b5(5)c5(6)c5(7)b5(8)|b5(1)c5(2)c5(3)g5(4,6)c5(7)b5(8)|b5(1)b5(2)b5(3)b5(4)b5(5)c5(6)c5(7)c5(8)
-l=I do the same thing I|told you that I ne-ver would I|told you I'd change e-ven|when I knew I ne-ver could I
-_
-g=[(F)]1--x-1---x|[(G)]1--x-1---x|[(Am)]2--x-2---x|[(Em)]1----x-x-x
-v=b5(1)c5(2)c5(3)g5(4,6)c5(7)b5(8)|b5(1)b5(2)b5(3)b5(4)b5(5)c5(6)c5(7)b5(8)|b5(1)c5(2)c5(3)g5(4,6)c5(7)d5(8)|d5(1)b6(2,4)g5(5,8)
-l=know that I can't find no|-bo-dy else as good as you I|need you to stay need you|to stay-ay
+
+[Intro]
+g = [(F)] 1.1-5.0 - 5.1-6.3 - - - 5.1 | [(G)] 1.3- - 5.0-5.1 - - - 4.0 | [(Am)] 2.0-5.0 - 5.1-6.3 - - - 5.1 | [(Em)] 1.0- - 5.0-5.1 - - - 4.0-4.2
+
+g = [(F)] 1.1-5.0 - 5.1-6.3 - - - 5.1 | [(G)] 1.3- - 5.0-5.1 - - - 4.0 | [(Am)] 2.0-5.0 - 5.1-6.3 - - - 5.1 | [(Em)] 1.0- - 5.0-5.1 - 5.0-4.0 - 4.2
+
+g = [(F)] 1.1-5.0 - 5.1-6.3 - - - 5.1 | [(G)] 1.3- - 5.0-5.1 - - - 4.0 | [(Am)] 2.0-5.0 - 5.1-6.3 - - - 5.1 | [(Em)] 1.0- - 5.0-5.1 - - - 4.0-4.2
+v = b5(1) b5(2) c5(3) g5(4,6) c5(7) b5(8) | b5(1) b5(2) b5(3) b5(4) b5(5) c5(6) c5(7) b5(8) | b5(1) c5(2) c5(3) g5(4,6) c5(7) b5(8) | b5(1) b5(2) b5(3) b5(4) b5(5) c5(6) c5(7) c5(8)
+l = I do the same thing I | told you that I ne-ver would I | told you I'd change e-ven | when I knew I ne-ver could I
+
+g = [(F)] 1.1-5.0 - 5.1-6.3 - - - 5.1 | [(G)] 1.3- - 5.0-5.1 - - - 4.0 | [(Am)] 2.0-5.0 - 5.1-6.3 | 
+v = b5(1) c5(2) c5(3) g5(4,6) c5(7) b5(8) | b5(1) b5(2) b5(3) b5(4) b5(5) c5(6) c5(7) b5(8) | b5(1) c5(2) c5(3) g5(4,6) c5(7) d5(8) | d5(1) b6(2,4) g5(5,8)
+l = know that I can't find no | -bo-dy else as good as you I | need you to stay need you | to stay-ay
+
+g = [(F)] 1- - x-1 - - - x | [(G)] 1- - x-1 - - - x | [(Am)] 2- - x-2 - - - x | [(Em)] 1- - x- - x-x - x
+v = b5(2) e5(3,4) d5(5,6) d5(8) | -(1) d5(2,3) c5(4) d5(5,6) d5(7,8) | a5(1) b5(2) e5(3) c5(4) d5(5,6) c5(7) d5(8) | -(1) d5(2,3) c5(4) d5(5,6) d5(7,8)
+l = I get drunk wake | up I'm wast-ed | still I re-al-ize the time | that I wast-ed
+
+g = [(F)] 1- - x-1 - - - x | [(G)] 1- - x-1 - - - x | [(Am)] 2- - x-2 - - - x | [(Em)] 1- - x- - x-x - x
+v = a5(1) b5(2) e5(3) c5(4) d5(5,6) c5(7) d5(8) | -(1) d5(2,3) c5(4) d5(5,6) d5(7,8) | g5(1,2) e5(3,4) g5(5,6) e5(7,8) | d5(1) d5(2) d5(3) e5(4) d5(5,6) c5(7,8)
+l = here I fe-el like you can't | feel the way I | I'll be fucked up | if you can't be right here
+
+g = [(F)] 1- - x-1 - - - x | [(G)] 1- - x-1 - - - x | [(Am)] 2- - x-2 - - - x | [(Em)] 1- - x-1 - - - x
+v = c5(1,6) a5(7) e5(8) | -(1,4) | c5(1,6) a5(7) e5(8) | -(1,4)
+l = woah-oo-oh |  | oh-oo-oh | 
+
+g = [(F)] 1- - x-1 - - - x | [(G)] 1 | [(Am)] | [(Em)]- - - - x-x - x
+v = c5(1,6) a5(7) e5(8) | -(1,4) | g5(1,2) e5(3,4) g5(5,6) e5(7,8) | d5(1) d5(2) d5(3) e5(4) d5(5,6) c5(7,8)
+l = oh-oo-oh |  | I'll be fucked up | if you can't be right here
+
+g = [(F)] 1- - x-1 - - - x | [(G)] 1- - x-1 - - - x | [(Am)] 2- - x-2 - - - x | [(Em)] 1- - x- - x-x - x
+v = b5(1) b5(2) c5(3) g5(4,6) c5(7) b5(8) | b5(1) b5(2) b5(3) b5(4) b5(5) c5(6) c5(7) b5(8) | b5(1) c5(2) c5(3) g5(4,6) c5(7) b5(8) | b5(1) b5(2) b5(3) b5(4) b5(5) c5(6) c5(7) c5(8)
+l = I do the same thing I | told you that I ne-ver would I | told you I'd change e-ven | when I knew I ne-ver could I
+
+g = [(F)] 1- - x-1 - - - x | [(G)] 1- - x-1 - - - x | [(Am)] 2- - x-2 - - - x | [(Em)] 1- - - - x-x - x
+v = b5(1) c5(2) c5(3) g5(4,6) c5(7) b5(8) | b5(1) b5(2) b5(3) b5(4) b5(5) c5(6) c5(7) b5(8) | b5(1) c5(2) c5(3) g5(4,6) c5(7) d5(8) | d5(1) b6(2,4) g5(5,8)
+l = know that I can't find no | -bo-dy else as good as you I | need you to stay need you | to stay-ay
+
+g = [(F)] 1- - x-1 - - - x | [(G)] 1- - x-1 - - - x | [(Am)] 2- - x-2 - - - x | [(Em)] 1- - x- - x-x - x
+v = b5(1) b5(2) c5(3) g5(4,6) c5(7) b5(8) | b5(1) b5(2) b5(3) b5(4) b5(5) c5(6) c5(7) b5(8) | b5(1) c5(2) c5(3) g5(4,6) c5(7) b5(8) | b5(1) b5(2) b5(3) b5(4) b5(5) c5(6) c5(7) c5(8)
+l = I do the same thing I | told you that I ne-ver would I | told you I'd change e-ven | when I knew I ne-ver could I
+
+g = [(F)] 1- - x-1 - - - x | [(G)] 1- - x-1 - - - x | [(Am)] 2- - x-2 - - - x | [(Em)] 1- - - - x-x - x
+v = b5(1) c5(2) c5(3) g5(4,6) c5(7) b5(8) | b5(1) b5(2) b5(3) b5(4) b5(5) c5(6) c5(7) b5(8) | b5(1) c5(2) c5(3) g5(4,6) c5(7) d5(8) | d5(1) b6(2,4) g5(5,8)
+l = know that I can't find no | -bo-dy else as good as you I | need you to stay need you | to stay-ay

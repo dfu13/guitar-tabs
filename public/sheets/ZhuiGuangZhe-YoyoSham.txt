@@ -2,6 +2,7 @@ n=4
 g=2
 c=4
 key=G
+bpm=73
 
 # Chord definitions (Low E -> High e)
 @D  = xx0232

@@ -2,6 +2,7 @@ n=4
 g=4
 c=0
 key=C
+bpm=90
 
 # Chord definitions (Low E -> High e)
 @Am = X02210

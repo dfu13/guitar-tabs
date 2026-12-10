@@ -2,6 +2,7 @@ n=4
 g=2
 c=?(4 for acoustic)
 key=Em
+bpm=124
 
 # Chord definitions (Low E -> High e)
 @E = 022000

@@ -2,6 +2,7 @@ c=1
 key=C
 n=4
 g=2
+bpm=126
 
 # Chord definitions (Low E -> High e)
 @C  = x32010

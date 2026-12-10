@@ -2,6 +2,7 @@ n=4
 g=2
 c=5(4 for live version)
 key=C
+bpm=102
 
 # Chord definitions (Low E -> High e)
 @G     = 3x0033

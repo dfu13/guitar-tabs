@@ -2,6 +2,7 @@ n=4
 g=2
 c=2
 key=G
+bpm=103
 
 # Chord definitions (Low E -> High e)
 @Cadd9 = x32033

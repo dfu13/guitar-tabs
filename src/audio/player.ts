@@ -77,7 +77,7 @@ export class TabAudioPlayer {
   }
 
   public setBpm(bpm: number): void {
-    const clamped = Math.max(40, Math.min(200, bpm));
+    const clamped = Math.max(40, Math.min(260, bpm));
     if (this.isPlaying && this.ctx) {
       const currentBeat = this.getCurrentBeat();
       this.bpm = clamped;

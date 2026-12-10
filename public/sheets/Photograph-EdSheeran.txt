@@ -1,0 +1,117 @@
+﻿n=4
+g=2
+c=0
+_intro e3 c#m2 b2 3
+g=[(e)xx2x5x]3-5-5.4-35--[()xxx4xx]4-[()xx22xx]34-4.1|[(e)xx2x5x]3-5-5.4-35--[()xxx4xx]4-[()xx22xx]34-4.1|[(c#)x4xx5x]2-5-5.4-25--[()x4x4xx]4-[()x47xxx]23-3.6|[(c#)x4xx5x]2-5-5.4-25--[()x4x4xx]4-[()x47xxx]23-3.6
+_
+g=[(b)x2xx5x]2-5-5.4-25--[()xxx4xx]4-[()x2x2xx]24-4.1|[(b)x2xx5x]2-5-5.4-25--[()xxx4xx]4-[()x2x2xx]24-4.1|[(a)x0xx5x]2-5-5.4-25--[()xxx4xx]4-[()x0x2xx]24-4.1|[(e)xx2x5x]3
+v=|||g(5)g(6)f(7)g(8)
+l=|||lov-ing can hurt
+_verse
+g=[(E)x221xx]2>4---2>4---2>4-|[(E)x221xx]2>4---2>4---2>4-|[(C#m)x466xx)]2>4---2>4---2>4-|[(C#m)x466xx)]2>4---2>4---2>4-
+v=|g(5)g(6)f(7)g(8)|-(1)e(2)e(3,6)|e(5)e(6)f(7)d(8)
+l=|lov-ing can hurt|some-times|But it's the on-
+_
+g=[(B)x244xx]2>4---2>4---2>4-|[(B)x244xx]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-
+v=d(3)e(4,6)a5(7)g(8)|-(1,2)e(3,4)||g(5)g(6)f(7)g(8)
+l=ly thing that I|know||When it gets ha-
+_
+g=[(E)x221xx]2>4---2>4---2>4-|[(E)x221xx]2>4---2>4---2>4-|[(C#m)x466xx)]2>4---2>4---2>4-|[(C#m)x466xx)]2>4---2>4---2>4-
+v=f(4,7)e(8)|-(1)e(3)e(4)g(5)g(6)f(7)g(8)|f(1)e(2)e(3)e(4,5)|e(5)e(6)f(7)d(8)
+l=r-d|You know it can get ha-|r-d some-times|It is the on-
+_
+g=[(B)x244xx]2>4---2>4---2>4-|[(B)x244xx]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-
+v=d(3)e(4)e(5)a5(8)|g(2,3)f(4,5)e(6)e(7)f(8)|g(1,3)|
+l=ly thing that makes|us feel a-li-i-|ive|
+_pre-chorus
+g=[(C#m)x46600)]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-|[(E)x221xx]2>4---2>4---2>4-|[(B)x244xx]2>4---2>4---2>4-
+v=e(2)e(3)e(4)e(5)e(6)e(7)f(8)|g(1)g(2)|e(2)e(3)e(4)e(5)e(6)e(7)f(8)|g(1)g(2,3)f(4)e(6)f(7)b5(8)
+l=we keep this love in a pho|to graph|We made these me-mor-ies for|our-sel-ves where our ey
+_
+g=[(C#m)x46600)]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-|[(E)x221xx]2>4---2>4---2>4-|[(B)x244xx]2>4
+v=b5(1)g(2)g(3)f(4)f(5)e(6,7)b5(8)|-(1)g(2)g(3)f(4)f(5)e(6,7)b5(8)|-(1)g(2)g(3)f(4)f(5)e(6,7)d(8)|-(1)e(6)e(7)f(8)
+l=es are ne-ver clos-ing Hearts|are ne-ver brok-en Time's|for-ev-er fro-zen still|So you can
+_chorus
+g=[(E)x221xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(E)x221xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3
+v=g(1,4)b(6,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)|g(1,4)f(5,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)
+l=keep me|in-side the po-cket of your|ripped jeans|hold-in me clo-ser til our
+_
+g=[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4
+v=g(1,4)f(5,8)|g(1)g(2,3)a5(4,5)g(6)f(7)e(8)|e(1,6)|e(1)e(2,3)d(4)d(5)e(6,7)e(8)
+l=eyes meet|You won't e-ver be a-|lone|Wait for me to come home
+_2 measure half intro
+g=[(e)xx2x5x]3-5-5.4-35--[()xxx4xx]4-[()xx22xx]34-4.1|[(e)xx2x5x]3-5-5.4-35
+v=|g(5)g(6)f(7)g(8)
+l=|Lov-in can heal
+_verse
+g=[(E)x221xx]2>4---2>4---2>4-|[(E)x221xx]2>4---2>4---2>4-|[(C#m)x466xx)]2>4---2>4---2>4-|[(C#m)x466xx)]2>4---2>4---2>4-
+v=|g(5)g(6)f(7)g(8)|f(1)e(2)e(3)e(4,6)|e(5)e(6)f(7)d(8)
+l=|Lov-in can me-|e-end your soul|And it's the on-
+_
+g=[(B)x244xx]2>4---2>4---2>4-|[(B)x244xx]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-
+v=d(3)e(4,6)a5(7)g(8)|-(1)e(2,3)c(4,6)||e(3)e(4)g(5)g(6)f(7)g(8)
+l=ly thing that I|know know||I swear it will get e-
+_
+g=[(E)x221xx]2>4---2>4---2>4-|[(E)x221xx]2>4---2>4---2>4-|[(C#m)x466xx)]2>4---2>4---2>4-|[(C#m)x466xx)]2>4---2>4---2>4-
+v=f(3)g(4,6)e(8)|e(1)e(2)e(3)e(4)b5(5)g(6)g(7)g(8)|f(1)e(2,6)d(8)|-(1)e(2,3)e(5)e(6)f(7)d(8)
+l=si-er Re|mem-ber that with e-ver-y piece|of ya mm-|mm and it's the on-
+_
+g=[(B)x244xx]2>4---2>4---2>4-|[(B)x244xx]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-
+v=d(3)e(4,5)e(7,8)|a5(1)g(2)f(3)e(4)e(5,6)f(7)g(8)||d(4,5)e(6,8)
+l=ly thing wetake|with us when we di-i-ie||mm-mm
+_pre-chorus
+g=[(C#m)x46600)]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-|[(E)x221xx]2>4---2>4---2>4-|[(B)x244xx]2>4---2>4---2>4-
+v=e(2)e(3)e(4)e(5)e(6)e(7)f(8)|g(1)g(2)|e(2)e(3)e(4)e(5)e(6)e(7)f(8)|g(1)g(2,3)f(4)e(6)f(7)b5(8)
+l=we keep this love in a pho|to graph|We made these me-mor-ies for|our-sel-ves where our ey
+_
+g=[(C#m)x46600)]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-|[(E)x221xx]2>4---2>4---2>4-|[(B)x244xx]2>4
+v=b5(1)g(2)g(3)f(4)f(5)e(6,7)b5(8)|-(1)g(2)g(3)f(4)f(5)e(6,7)b5(8)|-(1)g(2)g(3)f(4)f(5)e(6,7)d(8)|-(1)e(6)e(7)f(8)
+l=es are ne-ver clos-ing Hearts|were ne-ver brok-en Time's|for-ev-er fro-zen still|So you can
+_chorus
+g=[(E)x221xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(E)x221xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3
+v=g(1,4)b(6,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)|g(1,4)f(5,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)
+l=keep me|in-side the po-cket of your|ripped jeans|hold-in me clo-ser til our
+_
+g=[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3
+v=g(1,4)f(5,8)|g(1)g(2,3)a5(4,5)g(6)f(7)e(8)|e(1,6)f(7)g(8)|e(6)e(7)f(8)
+l=eyes meet|You won't e-ver be a-|lo-o-one|And if you
+_
+g=[(E)x221xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(E)x221xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3
+v=g(1,4)b(5,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)|g(1,4)f(5,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)
+l=hurt me|That's ok-ay ba-by on-ly|words bleed|In-side these pa-ges you just
+_
+g=[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4
+v=b5(1,4)g(5,8)|f(1)g(2,3)a5(4,5)g(6)f(7)e(8)|e(1,6)|d(1)e(2,3)d(4)d(5)e(6,7)e(8)
+l=hold me|I won't e-ver let you|go|Wait for me to come home
+_
+g=[(C#m)x466xx)]2>4---2>4---2>4-|[(C#m)x466xx)]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-|[(A)x022xx]2>4---2>4---2>4-
+v=|d(1)e(2,3)d(4)d(5)e(6,7)e(8)||f(1)g(2,3)f(4)f(5)g(6,7)g(8)
+l=|Wait for me to come home||Wait for me to come home
+_
+g=[(E)x221xx]2>4---2>4---2>4-|[(E)x221xx]2>4---2>4---2>4-|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3
+v=|d(1)e(2,3)d(4)d(5)e(6,7)b(8)|-(1,4)e(5,8)|f(1,4)e(6)e(7)f(8)
+l=|Wait for me to come ho-|o-|ome Oh you can
+_
+g=[(E)x221xx]2>4|[(E)x221xx]------2>4-|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3
+v=g(1,4)b(5)b(6)b(7)b(8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)|g(1,4)f(5,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)
+l=fit me in-side the|neck-lace you got when you were|six-teen|Next to your heart beat where I
+_
+g=[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3
+v=g(1,4)f(5,8)|g(1)g(2,3)a5(4,5)g(6)f(7)e(8)|e(1,6)f(7)g(8)|e(6)e(7)f(8)
+l=should be|Keep it deep with-in your|so-u-ul|and if you
+_
+g=[(E)x221xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(E)x221xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(B)x244xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3
+v=g(1,4)b(5,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)|g(1,4)f(5,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)
+l=hurt me|That's ok-ay ba-by on-ly|words bleed|In-side these pa-ges you just
+_
+g=[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(C#m)x466xx)]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3|[(A)x022xx]2>4-2>3-2>3-2>4-2>3-2>3-2>4-2>3
+v=b5(1,4)g(5,8)|g(1)g(2,3)a5(4,5)g(6)f(7)e(8)|e(1,6)f(7)g(8)|e(5)e(6)g(7)g(8)
+l=hold me|I won't e-ver let you|go-o-o|When I'm a-way
+_
+g=[(E)x221xx]2>4||[(B)x244xx]2>4|
+v=|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)|g(1,4)f(5,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)
+l=|I will re-mem-ber how you|kissed me|Un-der the lamp-post back on
+_
+g=[(C#m)x466xx)]2>4||[(A)x022xx]2>4||[(E)x22100]1>6
+v=g(1,4)f(5,8)|g(1)g(2)g(3)a5(4,5)g(6)f(7)e(8)|e(1,8)|d(1)e(2,3)d(4)d(5)e(6,7)e(8)|-(1,8)
+l=Sixth street|Hear-in you whi-sper through the|phone|Wait for me to come home|

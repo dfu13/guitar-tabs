@@ -1,0 +1,33 @@
+﻿n=4
+g=2
+c=4
+_
+g=[(Am)x02210]2345--x-2345---x|[(Em)022000]2345--x-2345---x|[(C)x32010]456--x-456---x|[(C+)x32013]456--x-[(C)x32010]456---x
+_
+g=[(Am)x02210]2345--x-2345---x|[(Em)022000]2345--x-2345---x|[(C)x32010]456--x-456---x|[(C+)x32013]456--x-456---x
+v=e(4)e(5)e(6)f(7)d(8)|c(1)b(2)b(5)b(6)c(7)e(8)|g(1)f(2)g(3,5)b(6)b(7)e(8)|-(1)g(2)f(3)g(4)
+l=life's too short to know|the game let's take a risk|no-o-ow don't letme fall|do-o-own
+_
+g=[(Am)x02210]2345--x-2345---x|[(Em)022000]2345--x-2345---x|[(C)x32010]456--x-456---x|[(C+)x32013]456--x-456---x
+v=e(4)e(5)e(6)f(7)d(8)|c(1)b(2)b(5)b(6)c(7)e(8)|g(1)f(2)g(3,5)b(6)b(7)e(8)|-(1)g(2)f(3)g(4)e(5)c(7)
+l=there's no one to pin|the blame it don't mat-ter|no-o-ow don't letme fall|do-o-own ba-by
+_
+g=[(Am)x02210]2345--x-2345---x|[(Em)022000]2345--x-2345---x|[(C)x32010]456--x-456---x|[(C+)x32013]456--x-456---x
+v=f(2)f(3)g(4)g(5)f(6)f(7)e(8)|f(1)c(2)e(3,4)b(5)c(6,7)e(8)|g(1,2)f(3)f(4)e(5)e(6)b(8)|g(1,2)f(3)f(4)e(5)e(6)f(7)
+l=i'm trust-in you with ev-ry|thing i got don't leave me|hang-ing on the edge with|whi-spers in my he-ad
+_
+g=[(Am)x02210]2345--x-2345---x|[(Em)022000]2345--x-2345---x|[(C)x32010]456--x-456---x|[(C+)x32013]456
+v=f(2)f(3)g(4)g(5)f(6)f(7)e(8)|f(1)c(2)e(3,4)b(5)c(6,7)e(8)|g(1,2)f(3)f(4)e(5)e(6)b(8)|g(1,2)f(3)f(4)e(5)e(6)f(7)
+l=not sure if this is what i|need or not you're so con|vin-cing with your eyes I|need some kind of si-ign
+_
+g=[(Dm)x00231]456--x-456---x|[(Am)x02210]2345--x-2345---x|[(C)x32010]3456--x-3456---x|[(Em)022000]2345--x-2345---x
+v=a5(2)a5(3)a5(4)g(5)g(6)|g(1)f(2)f(3)e(4)e(5,6)f(7)e(8)|g(1)f(2)f(3)e(4)e(5,6)f(7)e(8)|g(1)f(2)e(3)f(4)f(5)
+l=is it safe to fall|in-to yo-ur arms I can't|hurt a-gain no more left me|fight-in my own war
+_
+g=[(Dm)x00231]456--x-456---x|[(Am)x02210]2345--x-2345---x|[(C)x32010]3456--x-3456---x|[(Em)022000]2345
+v=a5(2)a5(3)a5(4)g(5,6)g(7)g(8)|g(1)f(2)f(3)e(4)e(5,6)f(7)e(8)|g(1)f(2)f(3)e(4)e(5,6)e(7)f(8)|-(1)d(2)c(3)e(5)
+l=if I chose you would you|crush all of my heart leave me|bro-ken torn a-part would you|he-al me
+_
+g=[(Am)x02210]2345--x-2345---x|[(Em)022000]2345--x-2345---x|[(C)x32010]456--x-456---x|[(C+)x32013]456--x-456---x
+_
+g=[(Am)x02210]2345--x-2345---x|[(Em)022000]2345--x-2345---x|[(C)x32010]456--x-456---x|[(C+)x32013]456

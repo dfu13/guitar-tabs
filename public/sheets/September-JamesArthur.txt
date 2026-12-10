@@ -1,0 +1,68 @@
+n=4
+g=2
+c=2
+_
+g=[(Cadd9)x32033]2-2-45-2-2-45-2-45|[(Gadd9)320033]1-1-45-1-1-45-1-45
+v=d5(4,3.5)b5(4.5,4)d5(5,4.5)b5(5.5)d5(6.5)b5(7.5,7)d5(8)|-(1)b5(2)d5(3,2.5)b5(3.5)d5(4.5)b5(5.5)a5(6.5)g(7.5,7)
+l=I re-mem-ber when I met|you just be-fore Sep-tem-ber
+_
+g=[(D)xx0232]3-3-45-3-3-45-3-45|[(Em7)022033]3-3-45-3-3-45-3-45
+v=d5(4,3.5)b5(4.5,4)d5(5,4.5)b5(5.5)d5(6.5)b5(7.5,7)d5(8)|-(1)b5(2)d5(3,2.5)b5(3.5)d5(4.5)b5(5.5)a5(6.5)g(7.5,7)
+l=You were danc-ing in the street|rock-ing that pink and leath-er
+_
+g=[(Cadd9)x32033]2-2-45-2-2-45-2-45|[(Gadd9)320033]1-1-45-1-1-45-1-45
+v=c5(3)c5(4)c5(5)b5(6)a5(7)b5(8)|-(1)b5(2)b5(3)b5(4)b5(5)a5(6)g(7)a5(8)
+l=Begged my friend for your num|ber I bet you don't re-mem
+_
+g=[(D)xx0232]3-3-45-3-3-45-3-45|[(Em7)022033]3-3-45-3-3-45-3-45
+v=g(2)b5(3)a5(4,5)g(6)f(7)e(8)|
+l=ber that's how we be-gan|
+_
+g=[(Cadd9)x32033]2-2-45-2-2-45-2-45|[(Gadd9)320033]1-1-45-1-1-45-1-45
+v=d5(4,3.5)b5(4.5,4)d5(5)b5(6)d5(7,6.5)b5(7.5)d5(8.5,8)|-(1)b5(2)d5(3,2.5)b5(3.5)d5(4.5)b5(5.5)a5(6.5)g(7.5,7)
+l=I pur-sued you for a year|I would have wait-ed long-er
+_
+g=[(D)xx0232]3-3-45-3-3-45-3-45|[(Em7)022033]3-3-45-3-3-45-3-45
+v=d5(4,3.5)b5(4.5,4)d5(5)b5(6,5.5)d5(6.5)b5(7.5,7)e5(8)|-(1)b5(2)d5(3,2.5)b5(3.5)d5(4.5)b5(5.5)a5(6.5)g(7.5,7)
+l=I knew ul-ti-mate-ly it|would make the feel-ing strong-er
+_
+g=[(Cadd9)x32033]2-2-45-2-2-45-2-45|[(Gadd9)320033]1-1-45-1-1-45-1-45
+v=c5(3)c5(4)c5(5)b5(6)a5(7)b5(8)|-(1)b5(2)b5(3)b5(4)b5(5)a5(6)g(7)a5(8)
+l=That first night that I kissed|you I could look in the mir
+_
+g=[(D)xx0232]3-3-45-3-3-45-3-45|[(Em7)022033]3-3-45-3-3-45-3-45
+v=g(2)b5(3)a5(4,5)g(6)f(7)e(8)|
+l=-ror and like who I was|
+_
+g=[(Cadd9)x32033]2-2-45-2-2-45-2-45|[(Gadd9)320033]1-1-45-1-1-45-1-45
+v=e5(1)e5(2)e5(3)e5(4)e5(5)d5(6)b5(7)d5(8)|-(1)a5(2,3)g(4)g(5)a5(6)b5(7)d5(8)
+l=I could nev-er wait for the week|-end when you would come o
+_
+g=[(D)xx0232]3-3-45-3-3-45-3-45|[(Em7)022033]3-3-45-3-3-45-3-45
+v=a5(2)g(4)g(5)a5(6)b5(7)d5(8)|-(1)c5(2)b5(3)a5(4)
+l=-ver cause that's when I'd see|you a-gain
+_
+g=[(Cadd9)x32033]2-2-45-2-2-45-2-45|[(Gadd9)320033]1-1-45-1-1-45-1-45
+v=e5(1,2)e5(3)e5(4)e5(5)d5(6)b5(7)d5(8)|-(1)a5(2,3)g(4)g(5)a5(6)b5(7)d5(8)
+l=You're all my strength and my weak|-ness you bat-tle my de
+_
+g=[(D)xx0232]3-3-45-3-3-45-3-45|[(Em7)022033]3
+v=a5(2)g(4)g(5)a5(6)b5(7)d5(8)|-(1)a5(2)b5(4)b5(5,4.5)a5(5.5,5)b5(6,5.5)a5(6.5,6)b5(7,6.5)a5(7.5,7)b5(8)
+l=-mons you're still un-de-feat|-ed Some times I get a lit-tle bit
+_
+g=[(Cadd9)x32033]2-2-45-2-2-45-2-45|[(Gadd9)320033]1-1-45-1-1-45-1-45
+v=b5(1)a5(2)b5(5)b5(6)b5(7,.5)a5(7.5,.5)b5(8,.5)a5(8.5,.5)|b5(1)a5(2)a5(4.5,.5)b5(5)b5(6,.5)a5(6.5,.5)b5(7,.5)a5(7.5,.5)b5(8,.5)a5(8.5,.5)
+l=ja-ded So much pres-sure just to|make it You smile while I'm an-gry and I
+_
+g=[(D)xx0232]3-3-45-3-3-45-3-45|[(Em7)022033]3-3-45-3-3-45-3-45
+v=b5(1)a5(2)g(6)g(7)a5(8)|b5(1)c5(2)b5(3)a5(4)a5(5)g(6)a5(7,8)
+l=hate it but I'll still|love you for the rest of my
+_
+g=[(Cadd9)x32033]2-2-45-2-2-45-2-45|[(Gadd9)320033]1-1-45-1-1-45-1-45
+v=e(1)b5(4)b5(5)b5(6)b5(7,.5)a5(7.5,.5)b5(8,.5)a5(8.5,.5)|b5(1)a5(2)b5(4)b5(5)b5(6,.5)a5(6.5,.5)b5(7,.5)a5(7.5,.5)b5(8,.5)a5(8.5,.5)
+l=life My crush on you has nev-er|fa-ded Let's go back to bed un-til we
+_
+g=[(D)xx0232]3-3-45-3-3-45-3-45|[(Em7)022033]3-3-45-3-3-45-3-45
+v=b5(1)a5(2)g(6)g(7)a5(8)|b5(1)c5(2)b5(3)a5(4)a5(5)g(6)a5(7,8)
+l=break it I'm gon-na|love you for the rest of my
+_

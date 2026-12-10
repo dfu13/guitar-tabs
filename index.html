@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fretleaf — Custom Guitar Tab &amp; Vocal Sheet Studio</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b04f2b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='white' font-family='serif'%3E%E2%99%AA%3C/text%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Render, edit, play, and print custom fingerstyle guitar tablature and synchronized vocal melody sheets in crisp vector SVG notation."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Left Collapsible Song Library Sidebar -->
+      <aside id="librarySidebar" class="sidebar" aria-label="Song Library">
+        <div class="sidebar-header">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">♪</span>
+            <div>
+              <div class="brand-name">Fretleaf</div>
+              <div class="brand-sub">Guitar Tab Studio</div>
+            </div>
+          </div>
+          <button
+            id="btnCollapseSidebar"
+            class="icon-btn"
+            type="button"
+            title="Hide song library (B)"
+            aria-label="Hide song library"
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path d="M12.5 5L7.5 10L12.5 15" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-controls">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="9" cy="9" r="6" />
+              <path d="M13.5 13.5L17 17" stroke-linecap="round" />
+            </svg>
+            <input
+              id="songSearchInput"
+              type="search"
+              placeholder="Filter 37 songs or artists…"
+              autocomplete="off"
+              aria-label="Filter songs or artists"
+            />
+          </div>
+
+          <div class="filter-pills" role="tablist" aria-label="Filter by track type">
+            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="filter-pill" data-filter="vocals" role="tab" aria-selected="false">Vocals</button>
+            <button type="button" class="filter-pill" data-filter="tab" role="tab" aria-selected="false">Tab Only</button>
+            <button type="button" class="filter-pill" data-filter="duet" role="tab" aria-selected="false">Duets</button>
+          </div>
+        </div>
+
+        <div id="songCountLabel" class="sidebar-count">Loading library…</div>
+        <nav id="songList" class="song-list" aria-label="Available guitar sheets"></nav>
+
+        <div class="sidebar-footer">
+          <button id="btnNewSheet" class="btn-secondary full-width" type="button">
+            + New Tab
+          </button>
+          <label class="btn-secondary full-width file-upload-btn" for="fileUploadInput">
+            Import .txt
+            <input id="fileUploadInput" type="file" accept=".txt,text/plain" hidden />
+          </label>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="workspace">
+        <!-- Slim Top Toolbar -->
+        <header class="toolbar" aria-label="Score controls">
+          <div class="toolbar-group">
+            <button
+              id="btnExpandSidebar"
+              class="icon-btn"
+              type="button"
+              title="Show song library (B)"
+              aria-label="Show song library"
+              hidden
+            >
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M3 5h14M3 10h14M3 15h14" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <!-- Audio Playback Controls -->
+            <div class="playback-bar" role="group" aria-label="Audio playback">
+              <button id="btnPlayPause" class="btn-play" type="button" title="Play / Stop audio preview (Space)">
+                <svg id="iconPlay" viewBox="0 0 20 20" width="14" height="14" fill="currentColor">
+                  <path d="M6 4.2L15.8 10L6 15.8V4.2Z" />
+                </svg>
+                <svg id="iconStop" viewBox="0 0 20 20" width="13" height="13" fill="currentColor" hidden>
+                  <rect x="4.5" y="4.5" width="11" height="11" rx="1.5" />
+                </svg>
+                <span id="labelPlayPause">Play</span>
+              </button>
+
+              <label class="bpm-control" title="Playback tempo (BPM)">
+                <input id="bpmInput" type="number" min="40" max="200" step="2" value="96" aria-label="Tempo BPM" />
+                <span>BPM</span>
+              </label>
+
+              <button id="btnMuteGuitar" class="chip-toggle active" type="button" title="Toggle guitar audio" aria-pressed="true">
+                Gtr
+              </button>
+              <button id="btnMuteVocals" class="chip-toggle active" type="button" title="Toggle vocal guide audio" aria-pressed="true">
+                Vox
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-group toolbar-right">
+            <!-- View Mode Switcher -->
+            <div class="segmented" role="group" aria-label="Layout mode">
+              <button id="btnModeScroll" type="button" class="seg-btn active" title="Continuous vertical scroll">
+                Scroll
+              </button>
+              <button id="btnModePages" type="button" class="seg-btn" title="Horizontal side-by-side book pages">
+                Pages
+              </button>
+            </div>
+
+            <!-- Beat Grid Toggle -->
+            <button id="btnToggleGrid" class="icon-btn-labeled" type="button" title="Toggle beat guide ticks" aria-pressed="false">
+              Grid
+            </button>
+
+            <!-- Zoom Controls -->
+            <div class="zoom-control" role="group" aria-label="Zoom level">
+              <button id="btnZoomOut" class="icon-btn" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+              <button id="btnZoomReset" class="zoom-value" type="button" title="Reset zoom">100%</button>
+              <button id="btnZoomIn" class="icon-btn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+            </div>
+
+            <div class="toolbar-divider" aria-hidden="true"></div>
+
+            <!-- Editor, Guide, Print, Theme -->
+            <button id="btnToggleEditor" class="icon-btn-labeled" type="button" title="Toggle live tab editor (E)" aria-pressed="false">
+              Editor
+            </button>
+            <button id="btnSyntaxGuide" class="icon-btn-labeled" type="button" title="Tab syntax reference">
+              Syntax
+            </button>
+            <button id="btnPrint" class="icon-btn" type="button" title="Print or save PDF" aria-label="Print sheet">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M5 7V3h10v4M5 14H3.5A1.5 1.5 0 012 12.5v-4A1.5 1.5 0 013.5 7h13A1.5 1.5 0 0118 8.5v4a1.5 1.5 0 01-1.5 1.5H15" stroke-linejoin="round" />
+                <rect x="5" y="11.5" width="10" height="5.5" rx="0.5" />
+              </svg>
+            </button>
+            <button id="btnTheme" class="icon-btn" type="button" title="Switch paper / dark theme" aria-label="Switch theme">
+              <svg id="iconMoon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M16.2 12.4A6.8 6.8 0 017.6 3.8a6.8 6.8 0 108.6 8.6z" stroke-linejoin="round" />
+              </svg>
+              <svg id="iconSun" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" hidden>
+                <circle cx="10" cy="10" r="3.5" />
+                <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Split View: Rendered Score + Optional Live Editor -->
+        <div class="content-split">
+          <main id="scoreViewport" class="score-viewport mode-scroll" tabindex="0">
+            <article id="sheetContainer" class="sheet-paper">
+              <header class="sheet-header">
+                <div class="sheet-title-block">
+                  <h1 id="sheetTitle" class="sheet-title">Loading…</h1>
+                  <div id="sheetArtist" class="sheet-artist"></div>
+                </div>
+                <div id="sheetMetaBadges" class="sheet-meta-badges"></div>
+              </header>
+
+              <div id="sheetSystems" class="sheet-systems"></div>
+
+              <footer id="sheetFooterHint" class="sheet-footer-hint">
+                Click any measure to play from that bar · Press <kbd>Space</kbd> to play/stop · <kbd>E</kbd> to edit tab source
+              </footer>
+            </article>
+
+            <!-- Horizontal Page-turn Navigation Bar (shown in Pages mode) -->
+            <div id="pageNavBar" class="page-nav-bar" hidden>
+              <button id="btnPrevPage" class="icon-btn" type="button" aria-label="Previous page">←</button>
+              <span id="pageIndicator" class="page-indicator">Page 1 of 1</span>
+              <button id="btnNextPage" class="icon-btn" type="button" aria-label="Next page">→</button>
+            </div>
+          </main>
+
+          <!-- Collapsible Live Tab Source Editor -->
+          <section id="editorPane" class="editor-pane" aria-label="Live tab source editor" hidden>
+            <div class="editor-header">
+              <div class="editor-title-row">
+                <span class="editor-heading">Tab Source</span>
+                <span id="editorDirtyDot" class="dirty-indicator" hidden>Modified</span>
+              </div>
+              <div class="editor-actions">
+                <button id="btnEditorCopy" class="btn-ghost" type="button" title="Copy raw tab text">Copy</button>
+                <button id="btnEditorDownload" class="btn-ghost" type="button" title="Download as .txt">Export .txt</button>
+                <button id="btnEditorReset" class="btn-ghost" type="button" title="Revert to loaded file">Reset</button>
+                <button id="btnEditorClose" class="icon-btn" type="button" title="Close editor" aria-label="Close editor">✕</button>
+              </div>
+            </div>
+
+            <div class="editor-meta-strip">
+              <input id="editorTitleInput" class="editor-title-input" type="text" placeholder="Song Title" aria-label="Song title" />
+              <input id="editorArtistInput" class="editor-artist-input" type="text" placeholder="Artist" aria-label="Artist" />
+            </div>
+
+            <textarea
+              id="tabSourceTextarea"
+              class="editor-textarea"
+              spellcheck="false"
+              wrap="off"
+              aria-label="Custom guitar tab source code"
+            ></textarea>
+
+            <div id="editorDiagnostics" class="editor-diagnostics" hidden></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Syntax Guide Modal -->
+    <div id="syntaxModalBackdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="syntaxModalTitle">
+        <div class="modal-header">
+          <h2 id="syntaxModalTitle">GuitarSheet Notation Guide</h2>
+          <button id="btnCloseSyntaxModal" class="icon-btn" type="button" aria-label="Close syntax guide">✕</button>
+        </div>
+        <div id="syntaxModalBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -5,12 +5,18 @@ interface ParsedRawBlock {
   tracks: { key: string; value: string }[];
 }
 
+interface RawVocalItem {
+  raw: string;
+  startSlot: number;
+  isTie: boolean;
+}
+
 /**
  * Losslessly reformat any GuitarSheet .txt source into the modern readable format:
  *   - Extracts repeated inline chords `[(G)320033]` into aligned header `@G = 320033` definitions
  *   - Converts `_Section` markers into `[Section]` headings and separates systems with blank lines
- *   - Groups guitar beats with readable whitespace (`[G] 145-45 - 45-45 | [Em7] ...`)
- *   - Spaces vocal notes (`a5(1,6) c5(10) b5(11)`) and pads `|` measure bars
+ *   - Uses `:` as a consistent beat divider across guitar, vocal, and lyric tracks
+ *   - Vertically aligns `=` prefixes, `:` beat dividers, and `|` measure bars across all tracks in each system
  *
  * Semantically lossless: `parseSheet(formatSheetSource(raw))` produces the exact same musical data.
  */
@@ -20,6 +26,7 @@ export function formatSheetSource(rawText: string): string {
 
   const headerFields: { key: string; value: string }[] = [];
   const existingChords = new Map<string, string>();
+  let beatsPerMeasure = 4;
   let granularity = 2;
 
   const blocks: ParsedRawBlock[] = [];
@@ -103,6 +110,7 @@ export function formatSheetSource(rawText: string): string {
         key === 'bpm' ||
         key === 'tempo'
       ) {
+        if (key === 'n') beatsPerMeasure = Number(val) || 4;
         if (isHeaderGranularity) granularity = Number(val) || 2;
         headerFields.push({ key, value: val });
         continue;
@@ -138,7 +146,6 @@ export function formatSheetSource(rawText: string): string {
         const name = match[1].trim();
         const frets = match[2].replace(/\s+/g, '');
         if (!name || !frets || /[=\[\]]/.test(name)) continue;
-        // Skip placeholder names like "?" or "??"
         if (/^\?+$/.test(name)) continue;
 
         let byFret = voicingCounts.get(name);
@@ -183,7 +190,10 @@ export function formatSheetSource(rawText: string): string {
     }
   }
 
-  // 3. Emit formatted systems with vertically aligned '=' prefixes and '|' measure dividers
+  const step = Math.max(1, Math.round(granularity));
+  const defaultBeats = Math.max(1, Math.round(beatsPerMeasure));
+
+  // 3. Emit formatted systems with vertically aligned '=', ':' beats, and '|' measure dividers
   for (const block of blocks) {
     out.push('');
     if (block.sectionLabel) {
@@ -193,40 +203,189 @@ export function formatSheetSource(rawText: string): string {
     if (block.tracks.length === 0) continue;
 
     const maxKeyLen = Math.max(...block.tracks.map((t) => t.key.length));
-    const formattedRows = block.tracks.map((track) => {
-      let cells: string[];
-      if (track.key === 'g') {
-        cells = track.value
-          .split('|')
-          .map((m) => formatGuitarMeasure(m, canonicalChords, granularity));
-      } else if (track.key === 'v' || track.key === 'v1' || track.key === 'v2') {
-        cells = track.value.split('|').map(formatVocalMeasure);
-      } else if (track.key === 'l' || track.key === 'l1' || track.key === 'l2' || track.key === 't') {
-        cells = track.value.split('|').map((m) => m.trim());
-      } else {
-        cells = [track.value];
-      }
-      return { key: track.key, cells };
-    });
 
-    // Determine max character width for each measure column across all tracks in this system
-    const maxCols = Math.max(...formattedRows.map((r) => r.cells.length));
-    const colWidths: number[] = new Array(maxCols).fill(0);
-    for (const row of formattedRows) {
-      row.cells.forEach((cell, colIdx) => {
-        if (cell.length > colWidths[colIdx]) {
-          colWidths[colIdx] = cell.length;
-        }
-      });
+    // Pre-extract vocal note timings per voice so paired lyrics land on the exact matching beat
+    const vocal1NotesByMeasure = new Map<number, RawVocalItem[]>();
+    const vocal2NotesByMeasure = new Map<number, RawVocalItem[]>();
+
+    for (const track of block.tracks) {
+      if (track.key === 'v' || track.key === 'v1') {
+        track.value.split('|').forEach((m, idx) => {
+          vocal1NotesByMeasure.set(idx, extractVocalItems(m));
+        });
+      } else if (track.key === 'v2') {
+        track.value.split('|').forEach((m, idx) => {
+          vocal2NotesByMeasure.set(idx, extractVocalItems(m));
+        });
+      }
     }
 
-    for (const row of formattedRows) {
-      const paddedCells = row.cells.map((cell, colIdx) => {
-        const isLastCell = colIdx === row.cells.length - 1;
-        // Pad every cell that precedes a '|' divider so all '|' line up vertically; avoid trailing spaces at EOL
-        return isLastCell ? cell : cell.padEnd(colWidths[colIdx]);
-      });
-      const joined = paddedCells.join(' | ').trimEnd();
+    // Represent every track's measures either as beat-bucket arrays (for g, v*, l*) or raw text (for t)
+    interface StructuredRow {
+      key: string;
+      beatAligned: boolean;
+      measureCount: number;
+      /** For beatAligned rows: map of measureIdx -> array of beat strings. */
+      measureBeats: (string[] | null)[];
+      /** For non-beatAligned rows (e.g. `t=`): plain trimmed string per measure. */
+      plainMeasures: string[];
+    }
+
+    const rows: StructuredRow[] = block.tracks.map((track) => {
+      const rawMeasures = track.value.split('|');
+
+      if (track.key === 'g') {
+        return {
+          key: track.key,
+          beatAligned: true,
+          measureCount: rawMeasures.length,
+          measureBeats: rawMeasures.map((m) => splitGuitarMeasureIntoBeats(m, canonicalChords, step)),
+          plainMeasures: [],
+        };
+      }
+
+      if (track.key === 'v' || track.key === 'v1') {
+        return {
+          key: track.key,
+          beatAligned: true,
+          measureCount: rawMeasures.length,
+          measureBeats: rawMeasures.map((_, mIdx) =>
+            splitVocalItemsIntoBeats(vocal1NotesByMeasure.get(mIdx) ?? [], step)
+          ),
+          plainMeasures: [],
+        };
+      }
+
+      if (track.key === 'v2') {
+        return {
+          key: track.key,
+          beatAligned: true,
+          measureCount: rawMeasures.length,
+          measureBeats: rawMeasures.map((_, mIdx) =>
+            splitVocalItemsIntoBeats(vocal2NotesByMeasure.get(mIdx) ?? [], step)
+          ),
+          plainMeasures: [],
+        };
+      }
+
+      if (track.key === 'l' || track.key === 'l1') {
+        return {
+          key: track.key,
+          beatAligned: true,
+          measureCount: rawMeasures.length,
+          measureBeats: rawMeasures.map((m, mIdx) =>
+            splitLyricsIntoBeats(m, vocal1NotesByMeasure.get(mIdx) ?? [], step)
+          ),
+          plainMeasures: [],
+        };
+      }
+
+      if (track.key === 'l2') {
+        return {
+          key: track.key,
+          beatAligned: true,
+          measureCount: rawMeasures.length,
+          measureBeats: rawMeasures.map((m, mIdx) =>
+            splitLyricsIntoBeats(m, vocal2NotesByMeasure.get(mIdx) ?? [], step)
+          ),
+          plainMeasures: [],
+        };
+      }
+
+      return {
+        key: track.key,
+        beatAligned: false,
+        measureCount: rawMeasures.length,
+        measureBeats: [],
+        plainMeasures: rawMeasures.map((m) => m.trim()),
+      };
+    });
+
+    const maxMeasures = Math.max(...rows.map((r) => r.measureCount));
+
+    // For each measure column, determine how many beats to show & max width per beat across tracks
+    const measureBeatCount: number[] = new Array(maxMeasures).fill(0);
+    const measureBeatWidths: number[][] = [];
+    const measureTotalWidths: number[] = new Array(maxMeasures).fill(0);
+
+    for (let m = 0; m < maxMeasures; m++) {
+      let hasAnyBeatContent = false;
+      let maxBeatIdx = -1;
+
+      for (const row of rows) {
+        if (!row.beatAligned || m >= row.measureCount) continue;
+        const beats = row.measureBeats[m];
+        if (!beats || beats.length === 0) continue;
+        for (let b = 0; b < beats.length; b++) {
+          if (beats[b]) {
+            hasAnyBeatContent = true;
+            if (b > maxBeatIdx) maxBeatIdx = b;
+          }
+        }
+      }
+
+      const numBeats = hasAnyBeatContent ? Math.max(defaultBeats, maxBeatIdx + 1) : 0;
+      measureBeatCount[m] = numBeats;
+
+      const widths = new Array<number>(numBeats).fill(0);
+      for (const row of rows) {
+        if (!row.beatAligned || m >= row.measureCount) continue;
+        const beats = row.measureBeats[m];
+        if (!beats) continue;
+        for (let b = 0; b < numBeats; b++) {
+          const text = beats[b] ?? '';
+          if (text.length > widths[b]) widths[b] = text.length;
+        }
+      }
+      measureBeatWidths.push(widths);
+
+      // Compute full measure string width across both beat-aligned and plain (`t=`) rows
+      const beatAlignedWidth =
+        numBeats > 0 ? widths.reduce((sum, w) => sum + w, 0) + (numBeats - 1) * 3 : 0;
+      let totalW = beatAlignedWidth;
+      for (const row of rows) {
+        if (!row.beatAligned && m < row.measureCount) {
+          if (row.plainMeasures[m].length > totalW) {
+            totalW = row.plainMeasures[m].length;
+          }
+        }
+      }
+      measureTotalWidths[m] = totalW;
+    }
+
+    // Assemble aligned rows
+    for (const row of rows) {
+      const cells: string[] = [];
+
+      for (let m = 0; m < row.measureCount; m++) {
+        const isLastMeasure = m === row.measureCount - 1;
+        let cellStr = '';
+
+        if (row.beatAligned) {
+          const numBeats = measureBeatCount[m];
+          const widths = measureBeatWidths[m];
+          const beats = row.measureBeats[m] ?? [];
+          const rowHasContentInMeasure = beats.some((b) => b.length > 0);
+
+          if (numBeats > 0 && rowHasContentInMeasure) {
+            const parts: string[] = [];
+            for (let b = 0; b < numBeats; b++) {
+              const rawB = beats[b] ?? '';
+              const isLastBeatOfLine = isLastMeasure && b === numBeats - 1;
+              parts.push(isLastBeatOfLine ? rawB : rawB.padEnd(widths[b]));
+            }
+            cellStr = parts.join(' : ');
+          } else {
+            cellStr = '';
+          }
+        } else {
+          cellStr = row.plainMeasures[m] ?? '';
+        }
+
+        cells.push(isLastMeasure ? cellStr.trimEnd() : cellStr.padEnd(measureTotalWidths[m]));
+      }
+
+      const joined = cells.join(' | ').trimEnd();
       out.push(`${row.key.padEnd(maxKeyLen)} = ${joined}`);
     }
   }
@@ -234,63 +393,204 @@ export function formatSheetSource(rawText: string): string {
   return out.join('\n').trimEnd() + '\n';
 }
 
-function formatGuitarMeasure(
+function splitGuitarMeasureIntoBeats(
   rawMeasure: string,
   canonicalChords: Map<string, string>,
-  granularity: number
-): string {
+  step: number
+): string[] {
   const cleaned = rawMeasure.replace(/\s+/g, '');
-  if (!cleaned) return '';
+  if (!cleaned) return [];
 
-  const tokens = cleaned.split('-');
-  const step = Math.max(1, Math.round(granularity));
+  // Parse into exact slot-indexed entries (supports both legacy dashes and existing ':' beat dividers)
+  interface BeatEntry {
+    localSlot: number;
+    isGrace: boolean;
+    text: string;
+  }
 
-  const formattedTokens = tokens.map((tok) => {
-    if (!tok.startsWith('[')) return tok;
-    const close = tok.indexOf(']');
-    if (close === -1) return tok;
+  const byBeat = new Map<number, BeatEntry[]>();
+  const beatChunks = cleaned.split(':');
 
-    const inner = tok.slice(1, close);
-    const rest = tok.slice(close + 1);
+  for (let chunkIdx = 0; chunkIdx < beatChunks.length; chunkIdx++) {
+    const chunk = beatChunks[chunkIdx];
+    if (!chunk) continue;
 
-    let chordBracket = `[${inner}]`;
-    if (inner.includes('(') && inner.includes(')')) {
-      const openP = inner.indexOf('(');
-      const closeP = inner.indexOf(')');
-      const name = inner.slice(openP + 1, closeP).trim();
-      const frets = inner.slice(closeP + 1);
-      if (name && canonicalChords.get(name) === frets) {
-        chordBracket = `[${name}]`;
+    let gridIndex = chunkIdx * step;
+    const tokens = chunk.split('-');
+
+    for (const rawTok of tokens) {
+      const formatted = formatSingleGuitarToken(rawTok, canonicalChords);
+      const isGrace = rawTok.startsWith('+') || (rawTok.includes(']+') && rawTok.startsWith('['));
+      const pos = isGrace ? Math.max(0, gridIndex - 0.5) : gridIndex;
+
+      if (formatted) {
+        const beatIdx = Math.floor(pos / step);
+        const localSlot = pos - beatIdx * step;
+        let list = byBeat.get(beatIdx);
+        if (!list) {
+          list = [];
+          byBeat.set(beatIdx, list);
+        }
+        list.push({ localSlot, isGrace, text: formatted });
+      }
+
+      if (!isGrace) {
+        gridIndex += 1;
+      }
+    }
+  }
+
+  if (byBeat.size === 0) return [];
+  const maxBeat = Math.max(...Array.from(byBeat.keys()));
+  const result: string[] = [];
+
+  for (let b = 0; b <= maxBeat; b++) {
+    const entries = byBeat.get(b);
+    if (!entries || entries.length === 0) {
+      result.push('');
+      continue;
+    }
+
+    // Reconstruct minimal dash-separated subdivision string inside beat b
+    const maxLocalInt = Math.max(
+      ...entries.map((e) => (e.isGrace ? Math.floor(e.localSlot) : Math.round(e.localSlot)))
+    );
+    const slotTexts = new Array<string>(maxLocalInt + 1).fill('');
+    const graceAfter = new Map<number, string[]>();
+
+    for (const entry of entries) {
+      if (entry.isGrace) {
+        const anchor = Math.floor(entry.localSlot);
+        const arr = graceAfter.get(anchor) ?? [];
+        arr.push(entry.text);
+        graceAfter.set(anchor, arr);
+      } else {
+        slotTexts[Math.round(entry.localSlot)] = entry.text;
       }
     }
 
-    return rest ? `${chordBracket} ${rest}` : chordBracket;
-  });
-
-  // Group dashes gently by beat boundaries when granularity >= 2
-  let result = '';
-  let gridIndex = 0;
-
-  for (let i = 0; i < formattedTokens.length; i++) {
-    const tok = formattedTokens[i];
-    const isGrace = tok.startsWith('+') || tok.includes('] +');
-
-    if (i > 0) {
-      const isBeatBoundary = step >= 2 && !isGrace && gridIndex > 0 && gridIndex % step === 0;
-      result += isBeatBoundary ? ' - ' : '-';
+    const parts: string[] = [];
+    for (let s = 0; s < slotTexts.length; s++) {
+      parts.push(slotTexts[s]);
+      const graces = graceAfter.get(s);
+      if (graces) {
+        for (const g of graces) parts.push(g);
+      }
     }
 
-    result += tok;
-    if (!isGrace) {
-      gridIndex += 1;
-    }
+    result.push(parts.join('-'));
   }
 
   return result;
 }
 
-function formatVocalMeasure(rawMeasure: string): string {
-  const cleaned = rawMeasure.replace(/\s+/g, '');
-  if (!cleaned) return '';
-  return cleaned.replace(/\)(?=.)/g, ') ');
+function formatSingleGuitarToken(
+  rawTok: string,
+  canonicalChords: Map<string, string>
+): string {
+  if (!rawTok) return '';
+  if (!rawTok.startsWith('[')) return rawTok;
+
+  const close = rawTok.indexOf(']');
+  if (close === -1) return rawTok;
+
+  const inner = rawTok.slice(1, close);
+  const rest = rawTok.slice(close + 1);
+
+  let chordBracket = `[${inner}]`;
+  if (inner.includes('(') && inner.includes(')')) {
+    const openP = inner.indexOf('(');
+    const closeP = inner.indexOf(')');
+    const name = inner.slice(openP + 1, closeP).trim();
+    const frets = inner.slice(closeP + 1);
+    if (name && canonicalChords.get(name) === frets) {
+      chordBracket = `[${name}]`;
+    }
+  }
+
+  return rest ? `${chordBracket} ${rest}` : chordBracket;
+}
+
+function extractVocalItems(rawMeasure: string): RawVocalItem[] {
+  const cleaned = rawMeasure.replace(/[:\s]+/g, '');
+  if (!cleaned) return [];
+
+  const byStart = new Map<number, RawVocalItem>();
+  const parts = cleaned.split(')');
+
+  for (const part of parts) {
+    if (!part) continue;
+    const openParen = part.indexOf('(');
+    if (openParen === -1) continue;
+
+    const rawTone = part.slice(0, openParen).trim();
+    const posStr = part.slice(openParen + 1).trim();
+    if (!rawTone || !posStr) continue;
+
+    const startRaw = parseFloat(posStr.split(',')[0]);
+    if (!Number.isFinite(startRaw)) continue;
+
+    const startSlot = startRaw - 1;
+    byStart.set(startSlot, {
+      raw: `${rawTone}(${posStr})`,
+      startSlot,
+      isTie: rawTone === '-' || rawTone === '_',
+    });
+  }
+
+  return Array.from(byStart.values()).sort((a, b) => a.startSlot - b.startSlot);
+}
+
+function splitVocalItemsIntoBeats(items: RawVocalItem[], step: number): string[] {
+  if (items.length === 0) return [];
+  const maxBeat = Math.max(...items.map((item) => Math.max(0, Math.floor(item.startSlot / step))));
+  const buckets: string[][] = Array.from({ length: maxBeat + 1 }, () => []);
+
+  for (const item of items) {
+    const b = Math.max(0, Math.floor(item.startSlot / step));
+    buckets[b].push(item.raw);
+  }
+
+  return buckets.map((list) => list.join(' '));
+}
+
+function splitLyricsIntoBeats(
+  rawLyrics: string,
+  vocalItems: RawVocalItem[],
+  step: number
+): string[] {
+  const expanded = rawLyrics.replace(/:/g, ' ').split('-').join(' -').trim();
+  if (!expanded) return [];
+
+  const syllables = expanded.split(/\s+/).filter(Boolean);
+  const nonTieNotes = vocalItems.filter((n) => !n.isTie);
+
+  if (nonTieNotes.length === 0) {
+    return [rawLyrics.replace(/:/g, ' ').trim()];
+  }
+
+  const maxBeat = Math.max(
+    ...nonTieNotes.map((n) => Math.max(0, Math.floor(n.startSlot / step)))
+  );
+  const buckets: string[][] = Array.from({ length: maxBeat + 1 }, () => []);
+
+  syllables.forEach((syl, idx) => {
+    const note = nonTieNotes[idx];
+    const b = note ? Math.max(0, Math.floor(note.startSlot / step)) : maxBeat;
+    buckets[b].push(syl);
+  });
+
+  return buckets.map((list) => {
+    let out = '';
+    for (const syl of list) {
+      if (!out) {
+        out = syl;
+      } else if (syl.startsWith('-')) {
+        out += syl;
+      } else {
+        out += ' ' + syl;
+      }
+    }
+    return out;
+  });
 }

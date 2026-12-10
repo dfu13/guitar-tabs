@@ -189,7 +189,7 @@ export function parseSheet(
   // Build SystemLines
   const lines: SystemLine[] = [];
   for (const block of blocks) {
-    const system = buildSystemLine(block, lines.length, metadata.chords, warnings);
+    const system = buildSystemLine(block, lines.length, metadata.granularity, metadata.chords, warnings);
     if (system) {
       lines.push(system);
     }
@@ -270,6 +270,7 @@ function parseChordDefinitionLine(
 function buildSystemLine(
   block: RawSystemBlock,
   systemIndex: number,
+  granularity: number,
   chordDefs: Record<string, ChordVoicing>,
   warnings: ParseWarning[]
 ): SystemLine | null {
@@ -297,7 +298,7 @@ function buildSystemLine(
       const measure = ensureMeasure(mIdx);
       switch (key) {
         case 'g':
-          measure.guitar = parseGuitarMeasure(measureText, lineNum, chordDefs, warnings);
+          measure.guitar = parseGuitarMeasure(measureText, lineNum, granularity, chordDefs, warnings);
           break;
         case 'v':
         case 'v1':
@@ -422,54 +423,64 @@ function normalizeVocalRange(minTone: number, maxTone: number): ToneRange {
 /**
  * Parse a single measure of guitar tablature (`g=...`).
  *
- * Whitespace inside a measure is completely ignored so you can group beats freely:
- *   `g = [G] 145-45 - 45-45 - 45-45 | [Em7] 145-45 - 45-45`
+ * Supports `:` as an explicit beat divider (jumping directly to `beatIndex * granularity`,
+ * so you don't need to count trailing dashes) and `-` for subdivisions within a beat.
+ * Whitespace is ignored freely:
+ *   `g = [G] 145-45 : 45-45 : 45-45 | [Em7] 145-45 : 45-45 : 45-45`
  */
 export function parseGuitarMeasure(
   rawMeasure: string,
   lineNum: number,
+  granularity: number,
   chordDefs: Record<string, ChordVoicing>,
   warnings: ParseWarning[]
 ): GuitarSlot[] {
   const cleaned = rawMeasure.replace(/\s+/g, '');
   if (!cleaned) return [];
 
-  const tokens = cleaned.split('-');
+  const beatChunks = cleaned.split(':');
   const slots: GuitarSlot[] = [];
-  let gridIndex = 0;
 
-  for (const rawToken of tokens) {
-    let token = rawToken;
-    let chord: ChordVoicing | undefined;
+  for (let beatIdx = 0; beatIdx < beatChunks.length; beatIdx++) {
+    const chunk = beatChunks[beatIdx];
+    if (!chunk) continue;
 
-    // 1. Extract optional chord reference (`[G]`) or inline diagram (`[(G)320033]`, `[()....3.]`)
-    if (token.startsWith('[')) {
-      const closeBracket = token.indexOf(']');
-      if (closeBracket > 0) {
-        const chordInner = token.slice(1, closeBracket);
-        chord = resolveChordToken(chordInner, chordDefs, lineNum, warnings);
-        token = token.slice(closeBracket + 1);
-      } else {
-        warnings.push({ line: lineNum, message: `Unclosed chord bracket in "${rawToken}".` });
+    let gridIndex = beatIdx * granularity;
+    const tokens = chunk.split('-');
+
+    for (const rawToken of tokens) {
+      let token = rawToken;
+      let chord: ChordVoicing | undefined;
+
+      // 1. Extract optional chord reference (`[G]`) or inline diagram (`[(G)320033]`, `[()....3.]`)
+      if (token.startsWith('[')) {
+        const closeBracket = token.indexOf(']');
+        if (closeBracket > 0) {
+          const chordInner = token.slice(1, closeBracket);
+          chord = resolveChordToken(chordInner, chordDefs, lineNum, warnings);
+          token = token.slice(closeBracket + 1);
+        } else {
+          warnings.push({ line: lineNum, message: `Unclosed chord bracket in "${rawToken}".` });
+        }
       }
-    }
 
-    // 2. Check for '+' half-step / grace note prefix (does not advance gridIndex)
-    let isGrace = false;
-    if (token.startsWith('+')) {
-      isGrace = true;
-      token = token.slice(1);
-    }
+      // 2. Check for '+' half-step / grace note prefix (does not advance gridIndex)
+      let isGrace = false;
+      if (token.startsWith('+')) {
+        isGrace = true;
+        token = token.slice(1);
+      }
 
-    const position = isGrace ? Math.max(0, gridIndex - 0.5) : gridIndex;
-    const events = parseGuitarEvents(token);
+      const position = isGrace ? Math.max(0, gridIndex - 0.5) : gridIndex;
+      const events = parseGuitarEvents(token);
 
-    if (chord || events.length > 0) {
-      slots.push({ position, chord, events });
-    }
+      if (chord || events.length > 0) {
+        slots.push({ position, chord, events });
+      }
 
-    if (!isGrace) {
-      gridIndex += 1;
+      if (!isGrace) {
+        gridIndex += 1;
+      }
     }
   }
 
@@ -604,14 +615,14 @@ function tryParseCompoundExpression(expr: string): GuitarEvent | null {
 
 /**
  * Parse a vocal melody measure (`v=`, `v1=`, `v2=`).
- * Whitespace is ignored so notes can be spaced out cleanly by beat.
+ * Whitespace and `:` beat dividers are ignored so notes can align vertically with guitar beats.
  */
 export function parseVocalMeasure(
   rawMeasure: string,
   lineNum: number,
   warnings: ParseWarning[]
 ): VocalNote[] {
-  const cleaned = rawMeasure.replace(/\s+/g, '');
+  const cleaned = rawMeasure.replace(/[:\s]+/g, '');
   if (!cleaned) return [];
 
   const noteMap = new Map<number, VocalNote>();
@@ -677,7 +688,7 @@ export function parseVocalPitch(rawTone: string): number | null {
 }
 
 function attachLyrics(notes: VocalNote[], rawLyrics: string): void {
-  const expanded = rawLyrics.split('-').join(' -').trim();
+  const expanded = rawLyrics.replace(/:/g, ' ').split('-').join(' -').trim();
   if (!expanded) return;
   const syllables = expanded.split(/\s+/).filter(Boolean);
 

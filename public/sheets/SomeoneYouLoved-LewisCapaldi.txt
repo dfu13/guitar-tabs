@@ -11,91 +11,91 @@ c=1
 @Gc = 320010
 
 [Intro]
-g = [C] 26-4 - 6-4 - 6-4 - 6-4 | [G] 15-3 - 5-3 - 5-3 - 5-3 | [Am] 25-3 - 5-3 - 5-3 - 5-3 | [F] 14-2 - 4-2 - 4-2 - 4.0-2
-g = [C] 26-4 - 6-4 - 6-4 - 6-4 | [G] 15-3 - 5-3 - 5-3 - 5-3 | [Am] 25-3 - 5-3 - 5-3 - 5-3 | [F] 14-2 - 4-2 - 4-2 - 4.0-2
+g = [C] 26-4 : 6-4 : 6-4 : 6-4 | [G] 15-3 : 5-3 : 5-3 : 5-3 | [Am] 25-3 : 5-3 : 5-3 : 5-3 | [F] 14-2 : 4-2 : 4-2 : 4.0-2
+g = [C] 26-4 : 6-4 : 6-4 : 6-4 | [G] 15-3 : 5-3 : 5-3 : 5-3 | [Am] 25-3 : 5-3 : 5-3 : 5-3 | [F] 14-2 : 4-2 : 4-2 : 4.0-2
 
 [Verse 1]
-g = [C] 26-4 - 6-4 - 6-4 - 6-4             | [G] 15-3 - 5-3 - 5-3 - 5-3                     | [Am] 25-3 - 5-3 - 5-3 - 5-3 | [F] 14-2 - 4-2 - 4-2 - 4-2
-v = a5(2) a5(3) a5(4) a5(5) f(6) f(7) f(8) | b5(1) c5(2) b5(3) a5(4) a5(5) b5(6) a5(7) f(8) | -(1) e(2)                   |
-l = I'm go-in un-der and this              | time I feel there's no one to save             | me                          |
+g = [C] 26-4 : 6-4         : 6-4        : 6-4       | [G] 15-3    : 5-3          : 5-3         : 5-3        | [Am] 25-3 : 5-3 : 5-3 : 5-3 | [F] 14-2 : 4-2 : 4-2 : 4-2
+v = a5(2)    : a5(3) a5(4) : a5(5) f(6) : f(7) f(8) | b5(1) c5(2) : b5(3) a5(4)  : a5(5) b5(6) : a5(7) f(8) | -(1) e(2) :     :     :     |
+l = I'm      : go-in       : un-der     : and this  | time I      : feel there's : no one      : to save    | me        :     :     :     |
 
-g = [C] 26-4 - 6-4 - 6-4 - 6-4             | [G] 15-3 - 5-3 - 5-3 - 5-3                     | [Am] 25-3 - 5-3 - 5-3 - 5-3 | [F] 14-2 - 4-2 - 4-2 - 4.0-2
-v = a5(2) a5(3) a5(4) a5(5) f(6) f(7) f(8) | b5(1) c5(2) b5(3) a5(4) a5(5) b5(6) a5(7) f(8) | -(1) e(2)                   | a5(2) b5(3) a5(4) b5(5) a5(6) a5(7) f5(8)
-l = This all or noth-in real-ly            | got a way of dri-vin me cra                    | -zy                         | I need some-bo-dy to he
+g = [C] 26-4 : 6-4         : 6-4        : 6-4       | [G] 15-3    : 5-3         : 5-3         : 5-3        | [Am] 25-3 : 5-3 : 5-3 : 5-3 | [F] 14-2 : 4-2         : 4-2         : 4.0-2
+v = a5(2)    : a5(3) a5(4) : a5(5) f(6) : f(7) f(8) | b5(1) c5(2) : b5(3) a5(4) : a5(5) b5(6) : a5(7) f(8) | -(1) e(2) :     :     :     | a5(2)    : b5(3) a5(4) : b5(5) a5(6) : a5(7) f5(8)
+l = This     : all or      : noth-in    : real-ly   | got a       : way of      : dri-vin     : me cra     | -zy       :     :     :     | I        : need some   : -bo-dy      : to he
 
-g = [C] 26-4 - 6-4 - 6-4 - 6-4            | [G] 15-3 - 5-3 - 5-3 - 5-3           | [Am] 25-3 - 5-3 - 5-3 - 5-3          | [F] 14-2 - 4-2 - 4-2 - 4-2
-v = f5(1,3) a5(4) b5(5) a5(6) f5(7) e5(8) | -(1,3) a5(4) a5(5) a5(6) a5(7) d5(8) | -(1,3) f5(4) f5(5) e5(6) d5(7) b5(8) | a5(1,3) a5(4) b5(5) a5(6) a5(7) f5(8)
-l = al some-bod-y to know                 | some-bod-y to have                   | some-bod-y to ho                     | -old it's ea-sy to sa
+g = [C] 26-4 : 6-4   : 6-4         : 6-4         | [G] 15-3 : 5-3   : 5-3         : 5-3         | [Am] 25-3 : 5-3   : 5-3         : 5-3         | [F] 14-2 : 4-2   : 4-2         : 4-2
+v = f5(1,3)  : a5(4) : b5(5) a5(6) : f5(7) e5(8) | -(1,3)   : a5(4) : a5(5) a5(6) : a5(7) d5(8) | -(1,3)    : f5(4) : f5(5) e5(6) : d5(7) b5(8) | a5(1,3)  : a5(4) : b5(5) a5(6) : a5(7) f5(8)
+l = al       : some  : -bod-y      : to know     |          : some  : -bod-y      : to have     |           : some  : -bod-y      : to ho       | -old     : it's  : ea-sy       : to sa
 
-g = [C] 26-4 - 6-4 - 6-4 - 6-4                          | [G] 15-3 - 5-3 - 5-3 - 5-3           | [Am] 25-3 - 5-3 - 5-3 - 5-3                     | [F] 14-2 - 4-2 - 4-2 - 4-2
-v = f5(1,3) a5(4,3.5) a5(4.5,4) b5(5) a5(6) f5(7) e5(8) | -(1,3) f5(4) f5(5) f5(6) f5(7) f5(8) | f5(1) e5(2) e5(3) d5(4) d5(5) e5(6) e5(7) e5(8) | -(1,2) d5(3) d5(4) g5(5,6) f5(7,8)
-l = ay but it's ne-ver the same                         | I guess I kind-a                     | liked the way you numbed all the pain           | now the day bleeds
+g = [C] 26-4 : 6-4                 : 6-4         : 6-4         | [G] 15-3 : 5-3   : 5-3         : 5-3         | [Am] 25-3   : 5-3         : 5-3         : 5-3         | [F] 14-2 : 4-2         : 4-2     : 4-2
+v = f5(1,3)  : a5(4,3.5) a5(4.5,4) : b5(5) a5(6) : f5(7) e5(8) | -(1,3)   : f5(4) : f5(5) f5(6) : f5(7) f5(8) | f5(1) e5(2) : e5(3) d5(4) : d5(5) e5(6) : e5(7) e5(8) | -(1,2)   : d5(3) d5(4) : g5(5,6) : f5(7,8)
+l = ay       : but it's            : ne-ver      : the same    |          : I     : guess I     : kind-a      | liked the   : way you     : numbed all  : the pain    |          : now the     : day     : bleeds
 
 [Chorus]
-g = [C] 26-4 - 6-4 - 6-4 - 6-4  | [G] 15-3 - 5-3 - 5-3 - 5-3      | [Am] 25-3 - 5-3 - 5-3 - 5-3           | [F] 14-2 - 4-2 - 4-2 - 4-2
-v = d5(3) d5(4) g5(5,6) f5(7,8) | d5(3) d5(4) g5(5,6) f5(7) e5(8) | d5(2) d5(3) d5(4) a6(5) a6(6) f5(7,8) | d5(2) d5(3) d5(4) g5(5,6) f5(7,8)
-l = in-to night fall            | and you're not he-re            | to get me through it all              | I let my guard down
+g = [C] 26-4 : 6-4         : 6-4     : 6-4     | [G] 15-3 : 5-3         : 5-3     : 5-3         | [Am] 25-3 : 5-3         : 5-3         : 5-3     | [F] 14-2 : 4-2         : 4-2     : 4-2
+v =          : d5(3) d5(4) : g5(5,6) : f5(7,8) |          : d5(3) d5(4) : g5(5,6) : f5(7) e5(8) | d5(2)     : d5(3) d5(4) : a6(5) a6(6) : f5(7,8) | d5(2)    : d5(3) d5(4) : g5(5,6) : f5(7,8)
+l =          : in-to       : night   : fall    |          : and you're  : not     : he-re       | to        : get me      : through it  : all     | I        : let my      : guard   : down
 
-g = [C] 26-4 - 6-4 - 6-4 - 6-4                | [G] 15-3 - 5-3 - 5-3 - 5-3          | [Am] 25-3 - 5-3 - 5-3 - 5-3                     | [F] 14-2 - 4-2 - 4-2 - 4.0-2
-v = d5(2) d5(3) d5(4) g5(5) g5(6) f5(7) e5(8) | f5(3) f5(4) f5(5) f5(6) f5(7) f5(8) | f5(1) e5(2) e5(3) d5(4) d5(5) e5(6) e5(7) e5(8) | -(1) d5(2,8)
-l = and then you pulled the ru-ug             | I was gett-in kind-a                | used to be-in some-one you lo                   | -oved
+g = [C] 26-4 : 6-4         : 6-4         : 6-4         | [G] 15-3 : 5-3         : 5-3         : 5-3         | [Am] 25-3   : 5-3         : 5-3         : 5-3         | [F] 14-2     : 4-2 : 4-2 : 4.0-2
+v = d5(2)    : d5(3) d5(4) : g5(5) g5(6) : f5(7) e5(8) |          : f5(3) f5(4) : f5(5) f5(6) : f5(7) f5(8) | f5(1) e5(2) : e5(3) d5(4) : d5(5) e5(6) : e5(7) e5(8) | -(1) d5(2,8) :     :     :
+l = and      : then you    : pulled the  : ru-ug       |          : I was       : gett-in     : kind-a      | used to     : be-in       : some-one    : you lo      | -oved        :     :     :
 
 [Verse 2]
-g = [C] 26-4 - 6-4 - 6-4 - 6-4             | [G] 15-3 - 5-3 - 5-3 - 5-3                     | [Am] 25-3 - 5-3 - 5-3 - 5-3 | [F] 14-2 - 4-2 - 4-2 - 4-2
-v = a5(2) a5(3) f(4) a5(5) f(6) a5(7) f(8) | b5(1) c5(2) b5(3) a5(4) a5(5) b5(6) a5(7) f(8) | -(1) e(2)                   |
-l = I'm go-in un-der and this              | time I feel there's no one to turn             | to                          |
+g = [C] 26-4 : 6-4        : 6-4        : 6-4        | [G] 15-3    : 5-3          : 5-3         : 5-3        | [Am] 25-3 : 5-3 : 5-3 : 5-3 | [F] 14-2 : 4-2 : 4-2 : 4-2
+v = a5(2)    : a5(3) f(4) : a5(5) f(6) : a5(7) f(8) | b5(1) c5(2) : b5(3) a5(4)  : a5(5) b5(6) : a5(7) f(8) | -(1) e(2) :     :     :     |
+l = I'm      : go-in      : un-der     : and this   | time I      : feel there's : no one      : to turn    | to        :     :     :     |
 
-g = [C] 26-4 - 6-4 - 6-4 - 6-4             | [G] 15-3 - 5-3 - 5-3 - 5-3                     | [Am] 25-3 - 5-3 - 5-3 - 5-3 | [F] 14-2 - 4-2 - 4-2 - 4.0-2
-v = a5(2) a5(3) f(4) a5(5) f(6) a5(7) f(8) | b5(1) c5(2) b5(3) a5(4) a5(5) b5(6) a5(7) f(8) | -(1) e(2)                   | a5(2) b5(3) a5(4) b5(5) a5(6) a5(7) f5(8)
-l = This all or noth-in way of             | lov-in got me sleep-in with-out                | you                         | I need some-bo-dy to kno
+g = [C] 26-4 : 6-4        : 6-4        : 6-4        | [G] 15-3    : 5-3         : 5-3         : 5-3        | [Am] 25-3 : 5-3 : 5-3 : 5-3 | [F] 14-2 : 4-2         : 4-2         : 4.0-2
+v = a5(2)    : a5(3) f(4) : a5(5) f(6) : a5(7) f(8) | b5(1) c5(2) : b5(3) a5(4) : a5(5) b5(6) : a5(7) f(8) | -(1) e(2) :     :     :     | a5(2)    : b5(3) a5(4) : b5(5) a5(6) : a5(7) f5(8)
+l = This     : all or     : noth-in    : way of     | lov-in      : got me      : sleep-in    : with-out   | you       :     :     :     | I        : need some   : -bo-dy      : to kno
 
-g = [C] 26-4 - 6-4 - 6-4 - 6-4            | [G] 15-3 - 5-3 - 5-3 - 5-3           | [Am] 25-3 - 5-3 - 5-3 - 5-3                | [F] 14-2 - 4-2 - 4-2 - 4-2
-v = f5(1,3) a5(4) b5(5) a5(6) f5(7) e5(8) | -(1,3) a5(4) a5(5) a5(6) a5(7) d5(8) | -(1,2) f5(3) f5(4) f5(5) e5(6) d5(7) b5(8) | a5(1,3) a5(4) b5(5) a5(6) a5(7) f5(8)
-l = ow some-bod-y to heal                 | some-bod-y to have                   | just to know how it fe                     | -els it's ea-sy to sa
+g = [C] 26-4 : 6-4   : 6-4         : 6-4         | [G] 15-3 : 5-3   : 5-3         : 5-3         | [Am] 25-3 : 5-3         : 5-3         : 5-3         | [F] 14-2 : 4-2   : 4-2         : 4-2
+v = f5(1,3)  : a5(4) : b5(5) a5(6) : f5(7) e5(8) | -(1,3)   : a5(4) : a5(5) a5(6) : a5(7) d5(8) | -(1,2)    : f5(3) f5(4) : f5(5) e5(6) : d5(7) b5(8) | a5(1,3)  : a5(4) : b5(5) a5(6) : a5(7) f5(8)
+l = ow       : some  : -bod-y      : to heal     |          : some  : -bod-y      : to have     |           : just to     : know how    : it fe       | -els     : it's  : ea-sy       : to sa
 
-g = [C] 26-4 - 6-4 - 6-4 - 6-4                          | [G] 15-3 - 5-3 - 5-3 - 5-3           | [Am] 25-3 - 5-3 - 5-3 - 5-3                     | [F] 14-2 - 4-2 - 4-2 - 4-2
-v = f5(1,3) a5(4,3.5) a5(4.5,4) b5(5) a5(6) f5(7) e5(8) | -(1,3) f5(4) f5(5) f5(6) f5(7) f5(8) | f5(1) e5(2) e5(3) d5(4) d5(5) e5(6) e5(7) e5(8) | -(1,2) d5(3) d5(4) g5(5,6) f5(7,8)
-l = ay but it's ne-ver the same                         | I guess I kind-a                     | liked the way you helped me es-cape             | now the day bleeds
+g = [C] 26-4 : 6-4                 : 6-4         : 6-4         | [G] 15-3 : 5-3   : 5-3         : 5-3         | [Am] 25-3   : 5-3         : 5-3         : 5-3         | [F] 14-2 : 4-2         : 4-2     : 4-2
+v = f5(1,3)  : a5(4,3.5) a5(4.5,4) : b5(5) a5(6) : f5(7) e5(8) | -(1,3)   : f5(4) : f5(5) f5(6) : f5(7) f5(8) | f5(1) e5(2) : e5(3) d5(4) : d5(5) e5(6) : e5(7) e5(8) | -(1,2)   : d5(3) d5(4) : g5(5,6) : f5(7,8)
+l = ay       : but it's            : ne-ver      : the same    |          : I     : guess I     : kind-a      | liked the   : way you     : helped me   : es-cape     |          : now the     : day     : bleeds
 
 [Chorus]
-g = [C] 26-4 - 6-4 - 6-4 - 6-4  | [G] 15-3 - 5-3 - 5-3 - 5-3      | [Am] 25-3 - 5-3 - 5-3 - 5-3           | [F] 14-2 - 4-2 - 4-2 - 4-2
-v = d5(3) d5(4) g5(5,6) f5(7,8) | d5(3) d5(4) g5(5,6) f5(7) e5(8) | d5(2) d5(3) d5(4) a6(5) a6(6) f5(7,8) | d5(2) d5(3) d5(4) g5(5,6) f5(7,8)
-l = in-to night fall            | and you're not he-re            | to get me through it all              | I let my guard down
+g = [C] 26-4 : 6-4         : 6-4     : 6-4     | [G] 15-3 : 5-3         : 5-3     : 5-3         | [Am] 25-3 : 5-3         : 5-3         : 5-3     | [F] 14-2 : 4-2         : 4-2     : 4-2
+v =          : d5(3) d5(4) : g5(5,6) : f5(7,8) |          : d5(3) d5(4) : g5(5,6) : f5(7) e5(8) | d5(2)     : d5(3) d5(4) : a6(5) a6(6) : f5(7,8) | d5(2)    : d5(3) d5(4) : g5(5,6) : f5(7,8)
+l =          : in-to       : night   : fall    |          : and you're  : not     : he-re       | to        : get me      : through it  : all     | I        : let my      : guard   : down
 
-g = [C] 26-4 - 6-4 - 6-4 - 6-4                | [G] 15-3 - 5-3 - 5-3 - 5-3          | [Am] 25-3 - 5-3 - 5-3 - 5-3                     | [F] 14-2 - 4-2 - 4-2 - 4.0-2
-v = d5(2) d5(3) d5(4) g5(5) g5(6) f5(7) e5(8) | f5(3) f5(4) f5(5) f5(6) f5(7) f5(8) | f5(1) e5(2) e5(3) d5(4) d5(5) e5(6) e5(7) e5(8) | -(1) d5(2,7) b5(8)
-l = and then you pulled the ru-ug             | I was gett-in kind-a                | used to be-in some-one you lo                   | -oved and
+g = [C] 26-4 : 6-4         : 6-4         : 6-4         | [G] 15-3 : 5-3         : 5-3         : 5-3         | [Am] 25-3   : 5-3         : 5-3         : 5-3         | [F] 14-2     : 4-2 : 4-2 : 4.0-2
+v = d5(2)    : d5(3) d5(4) : g5(5) g5(6) : f5(7) e5(8) |          : f5(3) f5(4) : f5(5) f5(6) : f5(7) f5(8) | f5(1) e5(2) : e5(3) d5(4) : d5(5) e5(6) : e5(7) e5(8) | -(1) d5(2,7) :     :     : b5(8)
+l = and      : then you    : pulled the  : ru-ug       |          : I was       : gett-in     : kind-a      | used to     : be-in       : some-one    : you lo      | -oved        :     :     : and
 
 [Bridge]
-g = [Dm] 36-4 - 6-4 - 6-4 - 6-4 | [Am] 25-3 - 5-3 - 5-3 - 5-3         | [G] 15-3 - 5-3 - 5-3 - 5-3      | [G] 15-3 - 5-3 - [Gc] 5-3 - 5-3
-v = b6(1,4) b6(5) b6(6) b6(7,8) | a6(1,2) a6(3,4) f5(5) f5(6) f5(7,8) | e5(1,2) e5(3,4) f5(5,6) g5(7,8) | f5(1,2) e5(3,4) d5(5,8)
-l = I tend to close             | my eyes and it hurts                | some-times I fall               | in-to your
+g = [Dm] 36-4 : 6-4 : 6-4         : 6-4     | [Am] 25-3 : 5-3     : 5-3         : 5-3     | [G] 15-3 : 5-3     : 5-3     : 5-3     | [G] 15-3 : 5-3     : [Gc] 5-3 : 5-3
+v = b6(1,4)   :     : b6(5) b6(6) : b6(7,8) | a6(1,2)   : a6(3,4) : f5(5) f5(6) : f5(7,8) | e5(1,2)  : e5(3,4) : f5(5,6) : g5(7,8) | f5(1,2)  : e5(3,4) : d5(5,8)  :
+l = I         :     : tend to     : close   | my        : eyes    : and it      : hurts   | some     : -times  : I       : fall    | in       : -to     : your     :
 
-g = [Dm] 36-4 - 6-4 - 6-4 - 6-4 | [Am] 25-3 - 5-3 - 5-3 - 5-3             | [G] 15-3 - 5-3 - 5-3 - 5-3 | [G] 1
-v = b6(1,4) b6(5) b6(6) b6(7,8) | a6(1) a6(2) a6(3,4) f5(5) f5(6) f5(7,8) | e5(1) e5(2) e5(3,8)        | d5(2) d5(3) d5(4) g5(5,6) f5(7,8)
-l = arms I'll be safe           | in your sound til I come                | back a-round               | for now the day bleeds
+g = [Dm] 36-4 : 6-4 : 6-4         : 6-4     | [Am] 25-3   : 5-3     : 5-3         : 5-3     | [G] 15-3    : 5-3     : 5-3 : 5-3 | [G] 1 :             :         :
+v = b6(1,4)   :     : b6(5) b6(6) : b6(7,8) | a6(1) a6(2) : a6(3,4) : f5(5) f5(6) : f5(7,8) | e5(1) e5(2) : e5(3,8) :     :     | d5(2) : d5(3) d5(4) : g5(5,6) : f5(7,8)
+l = arms      :     : I'll be     : safe    | in your     : sound   : til I       : come    | back a      : -round  :     :     | for   : now the     : day     : bleeds
 
 [Chorus(M)]
-g = [C] 246                     | [G] 135                         | [Am] 235                              | [F] 124
-v = d5(3) d5(4) g5(5,6) f5(7,8) | d5(3) d5(4) g5(5,6) f5(7) e5(8) | d5(2) d5(3) d5(4) a6(5) a6(6) f5(7,8) | d5(2) d5(3) d5(4) g5(5,6) f5(7,8)
-l = in-to night fall            | and you're not he-re            | to get me through it all              | I let my guard down
+g = [C] 246 :             :         :         | [G] 135 :             :         :             | [Am] 235 :             :             :         | [F] 124 :             :         :
+v =         : d5(3) d5(4) : g5(5,6) : f5(7,8) |         : d5(3) d5(4) : g5(5,6) : f5(7) e5(8) | d5(2)    : d5(3) d5(4) : a6(5) a6(6) : f5(7,8) | d5(2)   : d5(3) d5(4) : g5(5,6) : f5(7,8)
+l =         : in-to       : night   : fall    |         : and you're  : not     : he-re       | to       : get me      : through it  : all     | I       : let my      : guard   : down
 
-g = [C] 246                                   | [G] 135                             | [Am] 25-3 - 5-3 - 5-3 - 5-3                     | [F] 14-2 - 4-2 - 4-2 - 4.0-2
-v = d5(2) d5(3) d5(4) g5(5) g5(6) f5(7) e5(8) | f5(3) f5(4) f5(5) f5(6) f5(7) f5(8) | f5(1) e5(2) e5(3) d5(4) d5(5) e5(6) e5(7) e5(8) | -(1) d5(2) d5(3) d5(4) g5(5,6) f5(7,8)
-l = and then you pulled the ru-ug             | I was gett-in kind-a                | used to be-in some-one you loved                | but now the day bleeds
+g = [C] 246 :             :             :             | [G] 135 :             :             :             | [Am] 25-3   : 5-3         : 5-3         : 5-3         | [F] 14-2   : 4-2         : 4-2     : 4.0-2
+v = d5(2)   : d5(3) d5(4) : g5(5) g5(6) : f5(7) e5(8) |         : f5(3) f5(4) : f5(5) f5(6) : f5(7) f5(8) | f5(1) e5(2) : e5(3) d5(4) : d5(5) e5(6) : e5(7) e5(8) | -(1) d5(2) : d5(3) d5(4) : g5(5,6) : f5(7,8)
+l = and     : then you    : pulled the  : ru-ug       |         : I was       : gett-in     : kind-a      | used to     : be-in       : some-one    : you loved   | but        : now the     : day     : bleeds
 
 [Chorus]
-g = [C] 26-4 - 6-4 - 6-4 - 6-4  | [G] 15-3 - 5-3 - 5-3 - 5-3      | [Am] 25-3 - 5-3 - 5-3 - 5-3           | [F] 14-2 - 4-2 - 4-2 - 4-2
-v = d5(3) d5(4) g5(5,6) f5(7,8) | d5(3) d5(4) g5(5,6) f5(7) e5(8) | d5(2) d5(3) d5(4) a6(5) a6(6) f5(7,8) | d5(2) d5(3) d5(4) g5(5,6) f5(7,8)
-l = in-to night fall            | and you're not he-re            | to get me through it all              | I let my guard down
+g = [C] 26-4 : 6-4         : 6-4     : 6-4     | [G] 15-3 : 5-3         : 5-3     : 5-3         | [Am] 25-3 : 5-3         : 5-3         : 5-3     | [F] 14-2 : 4-2         : 4-2     : 4-2
+v =          : d5(3) d5(4) : g5(5,6) : f5(7,8) |          : d5(3) d5(4) : g5(5,6) : f5(7) e5(8) | d5(2)     : d5(3) d5(4) : a6(5) a6(6) : f5(7,8) | d5(2)    : d5(3) d5(4) : g5(5,6) : f5(7,8)
+l =          : in-to       : night   : fall    |          : and you're  : not     : he-re       | to        : get me      : through it  : all     | I        : let my      : guard   : down
 
-g = [C] 26-4 - 6-4 - 6-4 - 6-4                | [G] 15-3 - 5-3 - 5-3 - 5-3          | [Am] 25-3 - 5-3 - 5-3 - 5-3                     | [F] 14-2 - 4-2 - 4-2 - 4.0-2
-v = d5(2) d5(3) d5(4) g5(5) g5(6) f5(7) e5(8) | f5(3) f5(4) f5(5) f5(6) f5(7) f5(8) | f5(1) e5(2) e5(3) d5(4) d5(5) e5(6) e5(7) e5(8) | -(1) d5(2) d5(3) d5(4) g5(5,6) f5(7,8)
-l = and then you pulled the ru-ug             | I was gett-in kind-a                | used to be-in some-one you loved                | I let my guard down
+g = [C] 26-4 : 6-4         : 6-4         : 6-4         | [G] 15-3 : 5-3         : 5-3         : 5-3         | [Am] 25-3   : 5-3         : 5-3         : 5-3         | [F] 14-2   : 4-2         : 4-2     : 4.0-2
+v = d5(2)    : d5(3) d5(4) : g5(5) g5(6) : f5(7) e5(8) |          : f5(3) f5(4) : f5(5) f5(6) : f5(7) f5(8) | f5(1) e5(2) : e5(3) d5(4) : d5(5) e5(6) : e5(7) e5(8) | -(1) d5(2) : d5(3) d5(4) : g5(5,6) : f5(7,8)
+l = and      : then you    : pulled the  : ru-ug       |          : I was       : gett-in     : kind-a      | used to     : be-in       : some-one    : you loved   | I          : let my      : guard   : down
 
 [Outro]
-g = [C] 246                                   | [G] 135                             | [Am] 235                                        | [F] 124
-v = d5(2) d5(3) d5(4) g5(5) g5(6) f5(7) e5(8) | f5(3) f5(4) f5(5) f5(6) f5(7) f5(8) | f5(1) e5(2) e5(3) d5(4) d5(5) e5(6) e5(7) e5(8) | -(1) d5(2,8)
-l = and then you pulled the ru-ug             | I was gett-in kind-a                | used to be-in some-one you lo                   | -oved
+g = [C] 246 :             :             :             | [G] 135 :             :             :             | [Am] 235    :             :             :             | [F] 124      :  :  :
+v = d5(2)   : d5(3) d5(4) : g5(5) g5(6) : f5(7) e5(8) |         : f5(3) f5(4) : f5(5) f5(6) : f5(7) f5(8) | f5(1) e5(2) : e5(3) d5(4) : d5(5) e5(6) : e5(7) e5(8) | -(1) d5(2,8) :  :  :
+l = and     : then you    : pulled the  : ru-ug       |         : I was       : gett-in     : kind-a      | used to     : be-in       : some-one    : you lo      | -oved        :  :  :
 
-g = [C] 23
+g = [C] 23 :  :  :

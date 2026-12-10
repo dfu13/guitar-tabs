@@ -1,6 +1,7 @@
 n=6
 g=2
 c=1
+key=Ab
 
 # Chord definitions (Low E -> High e)
 @G     = 320033

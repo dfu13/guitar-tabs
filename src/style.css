@@ -890,7 +890,23 @@ textarea {
 .treble-clef-glyph {
   font-family: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Music', serif;
   font-size: 32px;
-  opacity: 0.72;
+  stroke: none !important;
+  opacity: 0.78;
+}
+
+.key-sig-glyph {
+  font-family: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Music', Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  stroke: none !important;
+  opacity: 0.92;
+}
+
+.inline-accidental {
+  font-family: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Music', Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  stroke: none !important;
 }
 
 .system-outer-bar {

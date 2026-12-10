@@ -1,9 +1,12 @@
+import type { AccidentalKind, KeySignature } from './keys';
+
 export interface CatalogEntry {
   id: string;
   file: string;
   title: string;
   artist: string;
   capo: string;
+  key?: string;
   beatsPerMeasure: number;
   granularity: number;
   systems: number;
@@ -22,6 +25,8 @@ export interface SongMetadata {
   capoRaw: string;
   /** Parsed numeric capo offset in semitones if available, otherwise null. */
   capoFret: number | null;
+  /** Optional musical key signature for vocal tracks (e.g. G, D, Ab, Db, Em). */
+  keySignature?: KeySignature;
   /** Optional song metadata defined directly inside the .txt header. */
   title?: string;
   artist?: string;
@@ -71,6 +76,8 @@ export interface VocalNote {
    * null when `isTie` is true (sustains previous note's pitch).
    */
   pitch: number | null;
+  /** Optional inline accidental override ('sharp', 'flat', 'natural') e.g. f#5(3), bb(4), fn(5). */
+  accidental?: AccidentalKind;
   /** True for '-' continuation/tie notes. */
   isTie: boolean;
   /** Optional aligned lyric syllable. */
@@ -92,8 +99,12 @@ export interface ToneRange {
 
 export interface SystemLine {
   index: number;
-  /** Optional rehearsal / section label parsed from the line after '_' (e.g., "Intro", "Chorus"). */
+  /** Optional rehearsal / section label parsed from the line after '_' or '[Section]'. */
   sectionLabel?: string;
+  /** Active musical key signature for this system (supports mid-song modulations). */
+  keySignature?: KeySignature;
+  /** True when this system introduces a mid-song key change. */
+  isKeyChange?: boolean;
   measures: Measure[];
   hasGuitar: boolean;
   hasVocals1: boolean;

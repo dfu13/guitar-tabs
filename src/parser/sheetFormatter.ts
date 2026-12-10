@@ -2,6 +2,7 @@ import { formatSectionLabel } from './sheetParser';
 
 interface ParsedRawBlock {
   sectionLabel?: string;
+  keyChange?: string;
   tracks: { key: string; value: string }[];
 }
 
@@ -31,6 +32,7 @@ export function formatSheetSource(rawText: string): string {
 
   const blocks: ParsedRawBlock[] = [];
   let currentBlock: ParsedRawBlock | null = null;
+  let pendingKeyChange: string | undefined;
   let inHeader = true;
 
   const flushBlock = () => {
@@ -41,7 +43,10 @@ export function formatSheetSource(rawText: string): string {
   };
 
   const ensureBlock = (): ParsedRawBlock => {
-    if (!currentBlock) currentBlock = { tracks: [] };
+    if (!currentBlock) {
+      currentBlock = { tracks: [], keyChange: pendingKeyChange };
+      pendingKeyChange = undefined;
+    }
     return currentBlock;
   };
 
@@ -73,8 +78,10 @@ export function formatSheetSource(rawText: string): string {
       const label = trimmed.slice(1).trim();
       currentBlock = {
         sectionLabel: label ? formatSectionLabel(label) : undefined,
+        keyChange: pendingKeyChange,
         tracks: [],
       };
+      pendingKeyChange = undefined;
       continue;
     }
 
@@ -84,8 +91,10 @@ export function formatSheetSource(rawText: string): string {
       flushBlock();
       currentBlock = {
         sectionLabel: formatSectionLabel(sectionMatch[1].trim()),
+        keyChange: pendingKeyChange,
         tracks: [],
       };
+      pendingKeyChange = undefined;
       continue;
     }
 
@@ -96,6 +105,19 @@ export function formatSheetSource(rawText: string): string {
     }
 
     const eq = trimmed.indexOf('=');
+    if (eq > 0 && trimmed.slice(0, eq).trim().toLowerCase() === 'key') {
+      const val = trimmed.slice(eq + 1).trim();
+      if (inHeader) {
+        headerFields.push({ key: 'key', value: val });
+      } else if (currentBlock && currentBlock.tracks.length === 0) {
+        currentBlock.keyChange = val;
+      } else {
+        flushBlock();
+        pendingKeyChange = val;
+      }
+      continue;
+    }
+
     if (inHeader && eq > 0) {
       const key = trimmed.slice(0, eq).trim().toLowerCase();
       const val = trimmed.slice(eq + 1).trim();
@@ -198,6 +220,9 @@ export function formatSheetSource(rawText: string): string {
     out.push('');
     if (block.sectionLabel) {
       out.push(`[${block.sectionLabel}]`);
+    }
+    if (block.keyChange) {
+      out.push(`key=${block.keyChange}`);
     }
 
     if (block.tracks.length === 0) continue;

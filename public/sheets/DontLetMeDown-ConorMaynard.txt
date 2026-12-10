@@ -1,6 +1,7 @@
 n=4
 g=2
 c=2 (4 for chainsmokers)
+key=G
 
 # Chord definitions (Low E -> High e)
 @C  = x32010

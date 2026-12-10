@@ -254,19 +254,63 @@ export class TabAudioPlayer {
 
     // Schedule Vocal 1 & Vocal 2 tracks
     if (!this.muteVocals) {
+      const vocalCapoOffset = this.computeVocalCapoOffset(system.keySignature);
       if (measure.vocals1) {
-        this.scheduleVocalNotes(measure.vocals1, entry, capo, secPerBeat, 0.11, 'triangle');
+        this.scheduleVocalNotes(
+          measure.vocals1,
+          entry,
+          system.keySignature,
+          vocalCapoOffset,
+          secPerBeat,
+          0.11,
+          'triangle'
+        );
       }
       if (measure.vocals2) {
-        this.scheduleVocalNotes(measure.vocals2, entry, capo, secPerBeat, 0.09, 'sine');
+        this.scheduleVocalNotes(
+          measure.vocals2,
+          entry,
+          system.keySignature,
+          vocalCapoOffset,
+          secPerBeat,
+          0.09,
+          'sine'
+        );
       }
     }
+  }
+
+  /**
+   * Determine whether vocal notes are already written in concert pitch (guitar shape + capo)
+   * or in capo-relative guitar shape pitch, so audio playback always harmonizes in tune.
+   */
+  private computeVocalCapoOffset(keySig: import('../model/keys').KeySignature | undefined): number {
+    if (!this.sheet) return 0;
+    const capo = this.sheet.metadata.capoFret ?? 0;
+    if (capo === 0 || !keySig) return capo;
+
+    // Infer the guitar's written shape tonic from the chord names (e.g. G, C, D, E, A)
+    const guitarWrittenTonic = inferGuitarWrittenTonic(this.sheet);
+    if (guitarWrittenTonic === null) return 0;
+
+    const soundingGuitarTonic = ((guitarWrittenTonic + capo) % 12 + 12) % 12;
+    // If vocal key signature matches the sounding guitar key (concert pitch), no extra capo shift needed
+    if (keySig.majorTonicSemitone === soundingGuitarTonic) {
+      return 0;
+    }
+    // If vocal key matches the guitar's written shape key, shift vocals by capo to match sounding guitar
+    if (keySig.majorTonicSemitone === guitarWrittenTonic) {
+      return capo;
+    }
+    // Otherwise assume vocal key signature is already the intended concert pitch
+    return 0;
   }
 
   private scheduleVocalNotes(
     notes: VocalNote[],
     entry: ScheduledMeasure,
-    capo: number,
+    keySig: import('../model/keys').KeySignature | undefined,
+    vocalCapoOffset: number,
     secPerBeat: number,
     gainLevel: number,
     wave: OscillatorType
@@ -279,7 +323,7 @@ export class TabAudioPlayer {
       if (when < this.ctx.currentTime - 0.05) continue;
 
       const durSec = Math.max(0.08, (note.durationSlots / entry.slotsPerBeat) * secPerBeat * 0.92);
-      const midi = vocalPitchToMidi(note.pitch, capo);
+      const midi = vocalPitchToMidi(note.pitch, keySig, note.accidental, vocalCapoOffset);
       this.playVocalTone(midiToFreq(midi), when, durSec, gainLevel, wave);
     }
   }
@@ -496,11 +540,68 @@ function applyChordFrets(prev: (number | null)[], chordFrets: (string | null)[])
   });
 }
 
-function vocalPitchToMidi(staffPitch: number, capo: number): number {
+const DIATONIC_LETTERS = ['c', 'd', 'e', 'f', 'g', 'a', 'b'];
+
+function vocalPitchToMidi(
+  staffPitch: number,
+  keySig: import('../model/keys').KeySignature | undefined,
+  inlineAcc: import('../model/keys').AccidentalKind | undefined,
+  capoOffset: number
+): number {
   const diatonicStep = Math.round(staffPitch * 2);
   const octave = Math.floor(diatonicStep / 7);
   const degree = ((diatonicStep % 7) + 7) % 7;
-  return 60 + octave * 12 + C_MAJOR_SEMITONES[degree] + capo;
+  const letter = DIATONIC_LETTERS[degree];
+
+  let accidentalShift = 0;
+  if (inlineAcc === 'sharp') accidentalShift = 1;
+  else if (inlineAcc === 'flat') accidentalShift = -1;
+  else if (inlineAcc === 'natural') accidentalShift = 0;
+  else if (keySig) accidentalShift = keySig.accidentals[letter] ?? 0;
+
+  return 60 + octave * 12 + C_MAJOR_SEMITONES[degree] + accidentalShift + capoOffset;
+}
+
+const MAJOR_CHORD_PROFILES: { tonic: number; roots: string[] }[] = [
+  { tonic: 0, roots: ['C', 'F', 'G', 'Am', 'Dm', 'Em'] },
+  { tonic: 7, roots: ['G', 'C', 'D', 'Em', 'Am', 'Bm'] },
+  { tonic: 2, roots: ['D', 'G', 'A', 'Bm', 'Em', 'F#m'] },
+  { tonic: 9, roots: ['A', 'D', 'E', 'F#m', 'Bm', 'C#m'] },
+  { tonic: 4, roots: ['E', 'A', 'B', 'C#m', 'F#m', 'G#m'] },
+  { tonic: 11, roots: ['B', 'E', 'F#', 'G#m', 'C#m', 'D#m'] },
+  { tonic: 5, roots: ['F', 'Bb', 'C', 'Dm', 'Gm', 'Am'] },
+];
+
+function inferGuitarWrittenTonic(sheet: ParsedSheet): number | null {
+  const counts = new Map<string, number>();
+  for (const sys of sheet.lines) {
+    for (const m of sys.measures) {
+      if (!m.guitar) continue;
+      for (const slot of m.guitar) {
+        const name = slot.chord?.name;
+        if (!name) continue;
+        const match = name.match(/^([A-G][#b]?m?)/);
+        if (match) {
+          counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
+        }
+      }
+    }
+  }
+  if (counts.size === 0) return null;
+
+  let bestTonic: number | null = null;
+  let bestScore = 0;
+  for (const profile of MAJOR_CHORD_PROFILES) {
+    let score = 0;
+    for (const r of profile.roots) {
+      score += counts.get(r) ?? 0;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestTonic = profile.tonic;
+    }
+  }
+  return bestTonic;
 }
 
 function midiToFreq(midi: number): number {

@@ -1,6 +1,7 @@
 n=4
 g=2
 c=1
+key=C
 
 # Chord definitions (Low E -> High e)
 @F  = 13321x

@@ -1,5 +1,6 @@
 import './style.css';
 import type { CatalogEntry, ParsedSheet, ViewMode } from './model/types';
+import { formatKeyDisplay } from './model/keys';
 import { parseSheet } from './parser/sheetParser';
 import { formatSheetSource } from './parser/sheetFormatter';
 import { getSlotX, renderSheetToSvgs, type RenderedSystem } from './renderer/svgEngraver';
@@ -9,6 +10,7 @@ import { renderSyntaxGuideContent } from './ui/syntaxGuide';
 const NEW_SHEET_TEMPLATE = `n=4
 g=2
 c=0
+key=G
 bpm=96
 
 # Chord definitions (Low E -> High e)
@@ -241,7 +243,7 @@ function parseAndRenderSheet(): void {
   el.sheetArtist.textContent = parsed.artist ?? '';
   el.sheetArtist.hidden = !parsed.artist;
 
-  const { beatsPerMeasure, granularity, capoRaw, bpm } = parsed.metadata;
+  const { beatsPerMeasure, granularity, capoRaw, bpm, keySignature } = parsed.metadata;
   if (bpm) {
     player.setBpm(bpm);
     el.bpmInput.value = String(player.getBpm());
@@ -250,6 +252,13 @@ function parseAndRenderSheet(): void {
   const totalMeasures = parsed.lines.reduce((sum, l) => sum + l.measures.length, 0);
   const badges: string[] = [];
 
+  if (keySignature) {
+    const keyText = formatKeyDisplay(keySignature.name);
+    const accSuffix = keySignature.count > 0 ? ` · ${keySignature.shortLabel}` : '';
+    badges.push(
+      `<span class="meta-badge">Key <strong>${escapeHtml(keyText)}</strong>${escapeHtml(accSuffix)}</span>`
+    );
+  }
   badges.push(
     `<span class="meta-badge capo">Capo <strong>${escapeHtml(capoRaw || '0')}</strong></span>`
   );

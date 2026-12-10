@@ -21,10 +21,10 @@ const SYNTAX_EXAMPLES: SyntaxExample[] = [
     code: `n=4\ng=2\nc=0\n@D = xx0232\n\n[Techniques]\ng = [D] 3>6 : -6>3 : x-3>6 : 5<6-6.2-+6.3 | (1.8)(2.y) : -(1.3)(2.x) : y-x(3>5) : (6.10)`,
   },
   {
-    title: 'Aligned Guitar, Vocals & Lyrics',
+    title: 'Aligned Guitar, Vocals, Key Signatures & Lyrics',
     description:
-      'Using ":" as a consistent beat divider across g=, v=, and l= lines up every beat vertically alongside "|" measure bars—so you can read guitar, melody, and lyrics together straight from the source.',
-    code: `n=4\ng=2\nc=0\n@C = x32010\n@G = 320033\n\n[Chorus]\ng = [C] 26-4 : 6-4           : 6-4   : 6-4     | [G] 15-3 : 5-3           : 5-3    : 5-3\nv = c5(1,2)  : d5(3) e5(4,6) :       : c5(7,8) | -(1,2)   : b5(3) a5(4,5) : g(6,8) :\nl = Sing     : -ing a        :       : -long   |          : to the        : song   :`,
+      'Set key=G (or D, Ab, Db, Em, etc.) in the header—or mid-song for a modulation—to render sharps/flats on the vocal treble staff and tune playback. You can also write inline accidentals like f#5(3), bb(4), or fn(5).',
+    code: `n=4\ng=2\nc=0\nkey=G\n@C = x32010\n@G = 320033\n\n[Chorus]\ng = [C] 26-4 : 6-4           : 6-4   : 6-4     | [G] 15-3 : 5-3           : 5-3    : 5-3\nv = c5(1,2)  : d5(3) e5(4,6) :       : c5(7,8) | -(1,2)   : b5(3) a5(4,5) : g(6,8) :\nl = Sing     : -ing a        :       : -long   |          : to the        : song   :`,
   },
 ];
 
@@ -37,7 +37,7 @@ export function renderSyntaxGuideContent(container: HTMLElement): void {
   const intro = document.createElement('p');
   intro.className = 'guide-intro';
   intro.innerHTML =
-    'Sheets start with metadata (<code>n=</code> beats per measure, <code>g=</code> subdivisions per beat, <code>c=</code> capo, optional <code>bpm=</code>) and reusable chord definitions (<code>@G = 320033</code>). Use <code>|</code> between measures, <code>:</code> between beats across all tracks, <code>-</code> for subdivisions inside a beat, <code>[Section]</code> for headers, blank lines between systems, and <code>#</code> for comments. Legacy <code>_Section</code> and <code>[(G)320033]</code> syntax stays 100% supported.';
+    'Sheets start with metadata (<code>n=</code> beats per measure, <code>g=</code> subdivisions per beat, <code>c=</code> capo, <code>key=</code> key signature, optional <code>bpm=</code>) and reusable chord definitions (<code>@G = 320033</code>). Use <code>|</code> between measures, <code>:</code> between beats across all tracks, <code>-</code> for subdivisions inside a beat, <code>[Section]</code> for headers, blank lines between systems, and <code>#</code> for comments.';
   container.appendChild(intro);
 
   for (const ex of SYNTAX_EXAMPLES) {
@@ -79,6 +79,7 @@ export function renderSyntaxGuideContent(container: HTMLElement): void {
     <div class="cheat-grid">
       <div><code>|</code> / <code>:</code> / <code>-</code><span>Measure / beat / subdivision divider</span></div>
       <div><code>n=4</code> / <code>g=2</code> / <code>c=2</code><span>Beats, subdivisions, capo</span></div>
+      <div><code>key=Ab</code> / <code>f#5(3)</code><span>Key signature / inline accidental</span></div>
       <div><code>@G = 320033</code><span>Header chord definition</span></div>
       <div><code>[Verse 1]</code> / <code>blank line</code><span>Section marker / new system</span></div>
       <div><code># comment</code><span>Ignored comment line</span></div>

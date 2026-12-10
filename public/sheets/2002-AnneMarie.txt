@@ -1,6 +1,7 @@
 n=8
 g=2
 c=0
+key=E
 
 # Chord definitions (Low E -> High e)
 @E     = 022000

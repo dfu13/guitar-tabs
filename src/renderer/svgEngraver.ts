@@ -1,3 +1,5 @@
+import type { AccidentalKind, KeySignature } from '../model/keys';
+import { formatKeyDisplay } from '../model/keys';
 import type {
   ChordVoicing,
   GuitarEvent,
@@ -49,7 +51,8 @@ interface VoiceTieState {
 }
 
 const DEFAULT_SYSTEM_WIDTH = 940;
-const LEFT_MARGIN = 36;
+const BASE_LEFT_MARGIN = 36;
+const KEY_SIG_GLYPH_STEP = 7.2;
 const RIGHT_MARGIN = 14;
 
 const SECTION_HEADER_HEIGHT = 32;
@@ -82,6 +85,15 @@ export function renderSheetToSvgs(
   const voice1State: VoiceTieState = { prevPitch: null, prevX: null, prevSystemIndex: -1 };
   const voice2State: VoiceTieState = { prevPitch: null, prevX: null, prevSystemIndex: -1 };
 
+  // Reserve uniform left margin across all systems when vocal tracks display a key signature
+  let maxKeyAcc = 0;
+  for (const sys of sheet.lines) {
+    if ((sys.hasVocals1 || sys.hasVocals2) && sys.keySignature) {
+      if (sys.keySignature.count > maxKeyAcc) maxKeyAcc = sys.keySignature.count;
+    }
+  }
+  const leftMargin = BASE_LEFT_MARGIN + (maxKeyAcc > 0 ? Math.ceil(maxKeyAcc * KEY_SIG_GLYPH_STEP + 10) : 0);
+
   let runningMeasureNumber = 1;
   const results: RenderedSystem[] = [];
 
@@ -91,6 +103,7 @@ export function renderSheetToSvgs(
       sheet.metadata,
       runningMeasureNumber,
       systemWidth,
+      leftMargin,
       voice1State,
       voice2State,
       options
@@ -124,20 +137,27 @@ function renderSystemSvg(
   metadata: SongMetadata,
   startMeasureNumber: number,
   systemWidth: number,
+  leftMargin: number,
   voice1State: VoiceTieState,
   voice2State: VoiceTieState,
   options: RenderOptions
 ): RenderedSystem {
-  const contentX = LEFT_MARGIN;
-  const contentWidth = systemWidth - LEFT_MARGIN - RIGHT_MARGIN;
+  const contentX = leftMargin;
+  const contentWidth = systemWidth - leftMargin - RIGHT_MARGIN;
   const numMeasures = Math.max(1, system.measures.length);
   const measureWidth = contentWidth / numMeasures;
 
   // Compute top-down vertical band positions for all active tracks in this system.
   let cursorY = 4;
 
-  const sectionY = system.sectionLabel ? cursorY : null;
-  if (system.sectionLabel) cursorY += SECTION_HEADER_HEIGHT;
+  const headerLabel =
+    system.sectionLabel ??
+    (system.isKeyChange && system.keySignature
+      ? `Key Change · ${formatKeyDisplay(system.keySignature.name)}`
+      : undefined);
+
+  const sectionY = headerLabel ? cursorY : null;
+  if (headerLabel) cursorY += SECTION_HEADER_HEIGHT;
 
   const textY = system.hasText ? cursorY : null;
   if (system.hasText) cursorY += TEXT_TRACK_HEIGHT + 4;
@@ -169,10 +189,10 @@ function renderSystemSvg(
       : `System ${system.index + 1}`,
   });
 
-  // 1. Section Rehearsal Mark (e.g., [Intro], [Verse 1], [Chorus], [Solo])
-  if (system.sectionLabel && sectionY !== null) {
+  // 1. Section Rehearsal Mark (e.g., [Intro], [Verse 1], [Chorus], [Solo], or Key Change)
+  if (headerLabel && sectionY !== null) {
     const badgeG = createSvgEl('g', { class: 'section-mark' });
-    const labelStr = system.sectionLabel;
+    const labelStr = headerLabel;
     const pillW = Math.max(54, Math.round(labelStr.length * 7.8 + 18));
     const pillH = 21;
     const pillY = sectionY + 2;
@@ -228,27 +248,32 @@ function renderSystemSvg(
       ? vocal2Y + VOCAL_TOP_PAD + (system.vocal2Range.max - FIRST_VOCAL_LINE) * VOCAL_LINE_GAP
       : totalHeight - 8;
 
-  // Measure number indicator at left margin
+  // Measure number indicator at top-left of system (placed clear of treble clef and high G♯ key signatures)
   if (options.showMeasureNumbers !== false && system.measures.length > 0) {
+    const hasVocalKeySig =
+      (system.hasVocals1 || system.hasVocals2) && (system.keySignature?.count ?? 0) > 0;
+    const mNumX = hasVocalKeySig
+      ? Math.max(6, contentX - (system.keySignature!.count * KEY_SIG_GLYPH_STEP + 26))
+      : contentX - 6;
     const mNum = createSvgEl('text', {
-      x: String(LEFT_MARGIN - 8),
-      y: String(Math.max(12, staffTopY - 4)),
-      'text-anchor': 'end',
+      x: String(mNumX),
+      y: String(Math.max(11, staffTopY - 8)),
+      'text-anchor': hasVocalKeySig ? 'start' : 'end',
       class: 'measure-number-text',
     });
     mNum.textContent = String(startMeasureNumber);
     svg.appendChild(mNum);
   }
 
-  // Left-margin staff prefixes (Treble clefs & guitar string names e B G D A E)
+  // Left-margin staff prefixes (Treble clefs + Key Signatures & guitar string names e B G D A E)
   if (vocal2Y !== null && system.vocal2Range) {
-    drawTrebleClefMargin(svg, LEFT_MARGIN - 16, vocal2Y, system.vocal2Range, 'vocal2');
+    drawTrebleClefAndKeyMargin(svg, contentX, vocal2Y, system.vocal2Range, system.keySignature, 'vocal2');
   }
   if (vocal1Y !== null && system.vocal1Range) {
-    drawTrebleClefMargin(svg, LEFT_MARGIN - 16, vocal1Y, system.vocal1Range, 'vocal1');
+    drawTrebleClefAndKeyMargin(svg, contentX, vocal1Y, system.vocal1Range, system.keySignature, 'vocal1');
   }
   if (guitarY !== null) {
-    drawGuitarStringMargin(svg, LEFT_MARGIN - 10, guitarY + GUITAR_TOP_PAD);
+    drawGuitarStringMargin(svg, contentX - 10, guitarY + GUITAR_TOP_PAD);
   }
 
   // System outer left/right connecting barlines across all staves
@@ -421,22 +446,75 @@ function drawGuitarStringMargin(svg: SVGSVGElement, x: number, topY: number): vo
   svg.appendChild(g);
 }
 
-function drawTrebleClefMargin(
+function drawTrebleClefAndKeyMargin(
   svg: SVGSVGElement,
-  x: number,
+  contentX: number,
   trackTopY: number,
   range: ToneRange,
+  keySig: KeySignature | undefined,
   voiceClass: 'vocal1' | 'vocal2'
 ): void {
+  const g = createSvgEl('g', { class: `vocal-prefix ${voiceClass}` });
+  const accCount = keySig?.count ?? 0;
+
+  // Extend the 5 treble staff lines cleanly through the key signature & clef zone
+  if (accCount > 0) {
+    const prefixStartX = Math.max(6, contentX - accCount * KEY_SIG_GLYPH_STEP - 26);
+    for (let line = FIRST_VOCAL_LINE; line <= LAST_VOCAL_LINE; line++) {
+      const ly = vocalPitchToY(line, trackTopY, range);
+      g.appendChild(
+        createSvgEl('line', {
+          x1: String(prefixStartX),
+          y1: String(ly),
+          x2: String(contentX),
+          y2: String(ly),
+          class: 'vocal-staff-line',
+        })
+      );
+    }
+    const topY = vocalPitchToY(LAST_VOCAL_LINE, trackTopY, range);
+    const botY = vocalPitchToY(FIRST_VOCAL_LINE, trackTopY, range);
+    g.appendChild(
+      createSvgEl('line', {
+        x1: String(prefixStartX),
+        y1: String(topY),
+        x2: String(prefixStartX),
+        y2: String(botY),
+        class: 'vocal-barline',
+      })
+    );
+  }
+
+  const clefX = accCount > 0 ? Math.max(15, contentX - accCount * KEY_SIG_GLYPH_STEP - 16) : contentX - 16;
   const gLineY = vocalPitchToY(2, trackTopY, range); // G4 line (line 2)
   const clef = createSvgEl('text', {
-    x: String(x),
+    x: String(clefX),
     y: String(gLineY + 11),
     'text-anchor': 'middle',
     class: `treble-clef-glyph ${voiceClass}-ink`,
   });
   clef.textContent = '𝄞';
-  svg.appendChild(clef);
+  g.appendChild(clef);
+
+  // Render sharp (♯) or flat (♭) key signature glyphs on their exact treble staff positions
+  if (keySig && keySig.count > 0) {
+    const glyph = keySig.type === 'sharp' ? '♯' : '♭';
+    const startX = contentX - keySig.count * KEY_SIG_GLYPH_STEP - 2;
+    keySig.staffPositions.forEach((pos, idx) => {
+      const ay = vocalPitchToY(pos, trackTopY, range) + (keySig.type === 'flat' ? 3.5 : 4.2);
+      const ax = startX + idx * KEY_SIG_GLYPH_STEP;
+      const accEl = createSvgEl('text', {
+        x: ax.toFixed(1),
+        y: ay.toFixed(1),
+        'text-anchor': 'middle',
+        class: `key-sig-glyph ${voiceClass}-ink`,
+      });
+      accEl.textContent = glyph;
+      g.appendChild(accEl);
+    });
+  }
+
+  svg.appendChild(g);
 }
 
 /* ============================================================================
@@ -790,6 +868,10 @@ function renderVocalMeasure(
         }
       }
 
+      if (chunkIdx === 0 && note.accidental) {
+        drawInlineAccidental(g, nx - 8.5, noteY, note.accidental, `${voiceClass}-ink`);
+      }
+
       drawMusicalNote(g, nx, noteY, chunkBeats, isTiedContinuation ? 'tie-ink' : `${voiceClass}-ink`);
 
       tieState.prevPitch = resolvedPitch;
@@ -947,6 +1029,24 @@ function drawMusicalNote(
       })
     );
   }
+}
+
+function drawInlineAccidental(
+  parent: SVGGElement,
+  x: number,
+  y: number,
+  kind: AccidentalKind,
+  colorClass: string
+): void {
+  const symbol = kind === 'sharp' ? '♯' : kind === 'flat' ? '♭' : '♮';
+  const el = createSvgEl('text', {
+    x: x.toFixed(1),
+    y: (y + (kind === 'flat' ? 3.2 : 3.8)).toFixed(1),
+    'text-anchor': 'middle',
+    class: `inline-accidental ${colorClass}`,
+  });
+  el.textContent = symbol;
+  parent.appendChild(el);
 }
 
 function createSvgEl<K extends keyof SVGElementTagNameMap>(

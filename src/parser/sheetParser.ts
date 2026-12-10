@@ -1,3 +1,5 @@
+import type { AccidentalKind, KeySignature } from '../model/keys';
+import { resolveKeySignature } from '../model/keys';
 import type {
   ChordVoicing,
   GuitarEvent,
@@ -29,6 +31,8 @@ const TRACK_KEYS = new Set(['g', 'v', 'v1', 'v2', 'l', 'l1', 'l2', 't']);
 
 interface RawSystemBlock {
   sectionLabel?: string;
+  keySignature?: KeySignature;
+  isKeyChange?: boolean;
   lines: { text: string; lineNum: number }[];
 }
 
@@ -37,10 +41,11 @@ interface RawSystemBlock {
  *
  * Supports both the modern readable syntax:
  *   - `@ChordName = 320033` reusable chord definitions in the header
+ *   - `key=Ab` (or `G`, `D`, `Db`, `Em`, etc.) key signature in header or mid-song
  *   - Optional `title=`, `artist=`, `bpm=` metadata
  *   - `#` or `//` comment lines anywhere
  *   - `[Section Name]` standalone section headers, `---` dividers, and blank-line system breaks
- *   - Free whitespace / beat-grouping spaces inside `g=`, `v=`, and `l=`
+ *   - `:` beat dividers and free whitespace inside `g=`, `v=`, and `l=`
  *
  * And stays 100% backward-compatible with legacy `_`, `_Section`, and `[(Name)frets]` files.
  */
@@ -62,6 +67,8 @@ export function parseSheet(
   };
 
   let inHeader = true;
+  let activeKey: KeySignature | undefined;
+  let pendingKeyChange = false;
   const blocks: RawSystemBlock[] = [];
   let currentBlock: RawSystemBlock | null = null;
 
@@ -74,7 +81,12 @@ export function parseSheet(
 
   const ensureBlock = (): RawSystemBlock => {
     if (!currentBlock) {
-      currentBlock = { lines: [] };
+      currentBlock = {
+        lines: [],
+        keySignature: activeKey,
+        isKeyChange: pendingKeyChange || undefined,
+      };
+      pendingKeyChange = false;
     }
     return currentBlock;
   };
@@ -109,8 +121,11 @@ export function parseSheet(
       const afterUnderscore = trimmed.slice(1).trim();
       currentBlock = {
         sectionLabel: afterUnderscore ? formatSectionLabel(afterUnderscore) : undefined,
+        keySignature: activeKey,
+        isKeyChange: pendingKeyChange || undefined,
         lines: [],
       };
+      pendingKeyChange = false;
       continue;
     }
 
@@ -121,8 +136,11 @@ export function parseSheet(
       flushBlock();
       currentBlock = {
         sectionLabel: formatSectionLabel(sectionMatch[1].trim()),
+        keySignature: activeKey,
+        isKeyChange: pendingKeyChange || undefined,
         lines: [],
       };
+      pendingKeyChange = false;
       continue;
     }
 
@@ -133,14 +151,36 @@ export function parseSheet(
       continue;
     }
 
-    // 7. Header metadata lines (until we hit a system divider or a track key with pipe/notes)
+    // 7. Key signature line (header or mid-song modulation: `key=Eb`)
     const eq = trimmed.indexOf('=');
+    if (eq > 0 && trimmed.slice(0, eq).trim().toLowerCase() === 'key') {
+      const val = trimmed.slice(eq + 1).trim();
+      const resolved = resolveKeySignature(val);
+      if (resolved) {
+        activeKey = resolved;
+        if (inHeader) {
+          metadata.keySignature = resolved;
+        } else {
+          if (currentBlock && currentBlock.lines.length === 0) {
+            currentBlock.keySignature = resolved;
+            currentBlock.isKeyChange = true;
+          } else {
+            flushBlock();
+            pendingKeyChange = true;
+          }
+        }
+      } else {
+        warnings.push({ line: lineNum, message: `Unrecognized key signature "key=${val}".` });
+      }
+      continue;
+    }
+
+    // 8. Header metadata lines (until we hit a system divider or a track key)
     if (inHeader) {
       if (eq > 0) {
         const key = trimmed.slice(0, eq).trim().toLowerCase();
         const val = trimmed.slice(eq + 1).trim();
 
-        // Distinguish header `g=2` (granularity) from guitar track `g=[G]...`
         const isHeaderGranularity = key === 'g' && /^\d+(\.\d+)?$/.test(val);
         if (
           key === 'n' ||
@@ -156,20 +196,17 @@ export function parseSheet(
           continue;
         }
 
-        // First track line encountered without a preceding divider -> leave header
         if (TRACK_KEYS.has(key)) {
           inHeader = false;
           ensureBlock().lines.push({ text: trimmed, lineNum });
           continue;
         }
       }
-      // Ignore stray text in header
       continue;
     }
 
-    // 8. Inside a system body
+    // 9. Inside a system body
     if (eq === -1) {
-      // Bare non-key line inside a block (legacy section label if none set yet)
       const block = ensureBlock();
       if (!block.sectionLabel && block.lines.length === 0) {
         block.sectionLabel = formatSectionLabel(trimmed);
@@ -182,11 +219,9 @@ export function parseSheet(
 
   flushBlock();
 
-  // Finalize numeric capo offset
   const capoMatch = metadata.capoRaw.match(/^-?\d+/);
   metadata.capoFret = capoMatch ? parseInt(capoMatch[0], 10) : null;
 
-  // Build SystemLines
   const lines: SystemLine[] = [];
   for (const block of blocks) {
     const system = buildSystemLine(block, lines.length, metadata.granularity, metadata.chords, warnings);
@@ -381,6 +416,8 @@ function buildSystemLine(
   return {
     index: systemIndex,
     sectionLabel: block.sectionLabel,
+    keySignature: block.keySignature,
+    isKeyChange: block.isKeyChange,
     measures,
     hasGuitar,
     hasVocals1,
@@ -657,14 +694,16 @@ export function parseVocalMeasure(
 
     const isTie = rawTone === '-' || rawTone === '_';
     let pitch: number | null = null;
+    let accidental: AccidentalKind | undefined;
 
     if (!isTie) {
-      const parsedPitch = parseVocalPitch(rawTone);
-      if (parsedPitch === null) {
+      const parsed = parseVocalPitchWithAccidental(rawTone);
+      if (!parsed) {
         warnings.push({ line: lineNum, message: `Unrecognized vocal pitch "${rawTone}".` });
         continue;
       }
-      pitch = parsedPitch;
+      pitch = parsed.pitch;
+      accidental = parsed.accidental;
     }
 
     const startSlot = startRaw - 1;
@@ -672,6 +711,7 @@ export function parseVocalMeasure(
       startSlot,
       durationSlots,
       pitch,
+      accidental,
       isTie,
     });
   }
@@ -680,11 +720,21 @@ export function parseVocalMeasure(
 }
 
 export function parseVocalPitch(rawTone: string): number | null {
-  const match = rawTone.toLowerCase().match(/^([a-g])(\d)?$/);
+  return parseVocalPitchWithAccidental(rawTone)?.pitch ?? null;
+}
+
+function parseVocalPitchWithAccidental(
+  rawTone: string
+): { pitch: number; accidental?: AccidentalKind } | null {
+  const match = rawTone.toLowerCase().match(/^([a-g])(#|b|n)?(\d)?$/);
   if (!match) return null;
   const letter = match[1];
-  const octave = match[2] ? parseInt(match[2], 10) : 4;
-  return (letter.charCodeAt(0) - 'c'.charCodeAt(0) + 7 * (octave - 4)) / 2;
+  const accChar = match[2];
+  const octave = match[3] ? parseInt(match[3], 10) : 4;
+  const pitch = (letter.charCodeAt(0) - 'c'.charCodeAt(0) + 7 * (octave - 4)) / 2;
+  const accidental: AccidentalKind | undefined =
+    accChar === '#' ? 'sharp' : accChar === 'b' ? 'flat' : accChar === 'n' ? 'natural' : undefined;
+  return { pitch, accidental };
 }
 
 function attachLyrics(notes: VocalNote[], rawLyrics: string): void {

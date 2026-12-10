@@ -1,6 +1,7 @@
 n=4
 g=2
 c=2
+key=G
 
 # Chord definitions (Low E -> High e)
 @Cadd9 = x32033

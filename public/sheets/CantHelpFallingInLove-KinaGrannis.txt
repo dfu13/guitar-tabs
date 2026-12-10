@@ -1,6 +1,7 @@
 n=3
 g=2
 c=0
+key=C
 
 # Chord definitions (Low E -> High e)
 @C  = x32010

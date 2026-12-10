@@ -1,6 +1,7 @@
 n=4
 g=2
 c=0
+key=D
 
 # Chord definitions (Low E -> High e)
 @D   = xx0232

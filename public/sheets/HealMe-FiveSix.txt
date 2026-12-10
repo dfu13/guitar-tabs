@@ -1,6 +1,7 @@
 n=4
 g=2
 c=4
+key=Am
 
 # Chord definitions (Low E -> High e)
 @Am = x02210

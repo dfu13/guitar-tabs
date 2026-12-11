@@ -21,7 +21,11 @@ export interface RenderOptions {
   showBeatGrid?: boolean;
   /** Show measure numbers at the start of each system. */
   showMeasureNumbers?: boolean;
-  /** Callback when user clicks a measure (e.g., to jump playback). */
+  /** Callback when user clicks the hover play button on a measure. */
+  onMeasurePlay?: (systemIndex: number, measureIndex: number) => void;
+  /** Callback when user clicks a measure body outside its play button. */
+  onMeasureEdit?: (systemIndex: number, measureIndex: number) => void;
+  /** Legacy click callback fallback. */
   onMeasureClick?: (systemIndex: number, measureIndex: number) => void;
 }
 
@@ -298,10 +302,6 @@ function renderSystemSvg(
     );
   }
 
-  // Interactive hit-target layer for measures (allows click-to-play and active highlight)
-  const hitLayer = createSvgEl('g', { class: 'measure-hit-layer' });
-  svg.appendChild(hitLayer);
-
   const measureLayouts: MeasureLayout[] = [];
   const baseSlots = metadata.beatsPerMeasure * metadata.granularity;
 
@@ -319,21 +319,6 @@ function renderSystemSvg(
       bottomY: Math.min(totalHeight, staffBottomY + 18),
       totalSlots,
     });
-
-    // Clickable highlight rect per measure
-    const hitRect = createSvgEl('rect', {
-      x: String(mx),
-      y: String(Math.max(0, staffTopY - 8)),
-      width: String(measureWidth),
-      height: String(Math.max(20, staffBottomY - staffTopY + 28)),
-      class: 'measure-hitbox',
-      'data-system': String(system.index),
-      'data-measure': String(mIdx),
-    });
-    if (options.onMeasureClick) {
-      hitRect.addEventListener('click', () => options.onMeasureClick?.(system.index, mIdx));
-    }
-    hitLayer.appendChild(hitRect);
 
     if (textY !== null && measure.text) {
       const tEl = createSvgEl('text', {
@@ -401,6 +386,101 @@ function renderSystemSvg(
     visibility: 'hidden',
   });
   svg.appendChild(playhead);
+
+  // 3. Top interactive overlay layer per measure (hover tint, click-to-edit, tiny top-left hover play button)
+  const hasInteractiveCallbacks = Boolean(
+    options.onMeasurePlay || options.onMeasureEdit || options.onMeasureClick
+  );
+  if (hasInteractiveCallbacks && system.measures.length > 0) {
+    const overlayLayer = createSvgEl('g', { class: 'measure-overlay-layer' });
+    const hitY = Math.max(0, staffTopY - 8);
+    const hitBottom = Math.min(totalHeight - 1, staffBottomY + 27);
+    const hitH = Math.max(20, hitBottom - hitY);
+
+    system.measures.forEach((_measure, mIdx) => {
+      const mx = contentX + mIdx * measureWidth;
+      const measureNumber = startMeasureNumber + mIdx;
+
+      const overlayG = createSvgEl('g', {
+        class: 'measure-overlay',
+        'data-system': String(system.index),
+        'data-measure': String(mIdx),
+      });
+
+      const hitRect = createSvgEl('rect', {
+        x: String(mx),
+        y: String(hitY),
+        width: String(measureWidth),
+        height: String(hitH),
+        rx: '4',
+        class: 'measure-hitbox',
+        'data-system': String(system.index),
+        'data-measure': String(mIdx),
+      });
+      const hitTitle = createSvgEl('title', {});
+      hitTitle.textContent = options.onMeasureEdit
+        ? `Click to edit measure ${measureNumber}`
+        : `Measure ${measureNumber}`;
+      hitRect.appendChild(hitTitle);
+
+      hitRect.addEventListener('click', () => {
+        if (options.onMeasureEdit) {
+          options.onMeasureEdit(system.index, mIdx);
+        } else {
+          options.onMeasureClick?.(system.index, mIdx);
+        }
+      });
+      overlayG.appendChild(hitRect);
+
+      if (options.onMeasurePlay) {
+        const playBtn = createSvgEl('g', {
+          class: 'measure-play-btn',
+          role: 'button',
+          tabindex: '0',
+          'aria-label': `Play from measure ${measureNumber}`,
+          transform: `translate(${(mx + 4).toFixed(1)}, ${(hitY + 3).toFixed(1)})`,
+        });
+
+        const btnTitle = createSvgEl('title', {});
+        btnTitle.textContent = `Play from measure ${measureNumber}`;
+        playBtn.appendChild(btnTitle);
+
+        const btnBg = createSvgEl('rect', {
+          x: '0',
+          y: '0',
+          width: '18',
+          height: '18',
+          rx: '5',
+          class: 'measure-play-bg',
+        });
+        playBtn.appendChild(btnBg);
+
+        const playTri = createSvgEl('polygon', {
+          points: '6.8,4.9 13.6,9 6.8,13.1',
+          class: 'measure-play-icon',
+        });
+        playBtn.appendChild(playTri);
+
+        playBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          options.onMeasurePlay?.(system.index, mIdx);
+        });
+        playBtn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            options.onMeasurePlay?.(system.index, mIdx);
+          }
+        });
+
+        overlayG.appendChild(playBtn);
+      }
+
+      overlayLayer.appendChild(overlayG);
+    });
+
+    svg.appendChild(overlayLayer);
+  }
 
   return {
     systemIndex: system.index,

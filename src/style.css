@@ -610,9 +610,19 @@ textarea {
   overflow: hidden;
 }
 
+.score-column {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .score-viewport {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   position: relative;
   overflow-y: auto;
   overflow-x: auto;
@@ -916,16 +926,55 @@ textarea {
 
 .measure-hitbox {
   fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.5;
   cursor: pointer;
-  transition: fill 0.12s ease;
+  pointer-events: all;
+  transition: fill 0.12s ease, stroke 0.12s ease;
 }
 
-.measure-hitbox:hover {
+.measure-overlay:hover .measure-hitbox {
   fill: var(--accent-soft);
 }
 
 .measure-hitbox.playing-measure {
   fill: hsla(18, 60%, 43%, 0.08);
+}
+
+.measure-hitbox.editing-measure {
+  fill: hsla(18, 60%, 43%, 0.07);
+  stroke: var(--accent);
+}
+
+.measure-play-btn {
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.12s ease;
+}
+
+.measure-overlay:hover .measure-play-btn,
+.measure-play-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.measure-play-bg {
+  fill: var(--accent);
+  stroke: var(--bg-paper);
+  stroke-width: 1.25;
+  transition: fill 0.12s ease, opacity 0.12s ease;
+}
+
+.measure-play-icon {
+  fill: #ffffff;
+  pointer-events: none;
+}
+
+.measure-play-btn:hover .measure-play-bg,
+.measure-play-btn:focus-visible .measure-play-bg {
+  fill: var(--accent-hover);
 }
 
 .measure-annotation-text {
@@ -1355,6 +1404,199 @@ textarea {
 }
 
 /* ============================================================================
+ * SINGLE-MEASURE LIVE EDITOR BAR
+ * ========================================================================== */
+
+.measure-editor-bar {
+  flex-shrink: 0;
+  background: var(--bg-paper);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -6px 24px hsla(24, 24%, 10%, 0.08);
+  padding: 12px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 15;
+}
+
+.measure-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.measure-editor-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.measure-editor-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.measure-editor-section {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.measure-editor-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+
+.measure-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.measure-nav-btn {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+
+.measure-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.measure-play-action {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+  gap: 5px;
+}
+
+.measure-editor-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.measure-track-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.measure-track-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.measure-track-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+}
+
+.measure-track-row.track-vocal1 .measure-track-chip {
+  color: var(--ink-vocal1);
+  border-color: hsla(216, 62%, 44%, 0.3);
+}
+
+.measure-track-row.track-vocal2 .measure-track-chip {
+  color: var(--ink-vocal2);
+  border-color: hsla(350, 56%, 44%, 0.3);
+}
+
+.measure-track-input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.measure-track-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg-paper);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.measure-track-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.7;
+}
+
+.measure-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.measure-add-tracks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.measure-add-btn {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.measure-add-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.measure-editor-warnings {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent);
+}
+
+/* ============================================================================
  * RESPONSIVE & PRINT STYLES
  * ========================================================================== */
 
@@ -1382,6 +1624,13 @@ textarea {
   .score-viewport {
     padding: 14px 12px 48px;
   }
+  .measure-editor-bar {
+    padding: 10px 12px 12px;
+  }
+  .measure-track-row {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 8px;
+  }
 }
 
 @media print {
@@ -1392,15 +1641,22 @@ textarea {
   .sidebar,
   .toolbar,
   .editor-pane,
+  .measure-editor-bar,
+  .measure-play-btn,
   .section-jump-bar,
   .page-nav-bar,
   .sheet-footer-hint,
   .modal-backdrop {
     display: none !important;
   }
+  .measure-hitbox {
+    fill: transparent !important;
+    stroke: transparent !important;
+  }
   .app-shell,
   .workspace,
   .content-split,
+  .score-column,
   .score-viewport {
     display: block !important;
     height: auto !important;

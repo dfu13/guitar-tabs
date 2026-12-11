@@ -173,34 +173,67 @@
           </div>
         </header>
 
-        <!-- Main Split View: Rendered Score + Optional Live Editor -->
+        <!-- Main Split View: Rendered Score (+ Measure Editor) + Optional Live Editor -->
         <div class="content-split">
-          <main id="scoreViewport" class="score-viewport mode-scroll" tabindex="0">
-            <article id="sheetContainer" class="sheet-paper">
-              <header class="sheet-header">
-                <div class="sheet-title-block">
-                  <h1 id="sheetTitle" class="sheet-title">Loading…</h1>
-                  <div id="sheetArtist" class="sheet-artist"></div>
+          <div class="score-column">
+            <main id="scoreViewport" class="score-viewport mode-scroll" tabindex="0">
+              <article id="sheetContainer" class="sheet-paper">
+                <header class="sheet-header">
+                  <div class="sheet-title-block">
+                    <h1 id="sheetTitle" class="sheet-title">Loading…</h1>
+                    <div id="sheetArtist" class="sheet-artist"></div>
+                  </div>
+                  <div id="sheetMetaBadges" class="sheet-meta-badges"></div>
+                </header>
+
+                <nav id="sectionJumpBar" class="section-jump-bar" aria-label="Jump to song section" hidden></nav>
+
+                <div id="sheetSystems" class="sheet-systems"></div>
+
+                <footer id="sheetFooterHint" class="sheet-footer-hint">
+                  Hover a measure for the play button · Click a measure to edit · <kbd>Space</kbd> to play/stop · <kbd>E</kbd> for full source
+                </footer>
+              </article>
+
+              <!-- Horizontal Page-turn Navigation Bar (shown in Pages mode) -->
+              <div id="pageNavBar" class="page-nav-bar" hidden>
+                <button id="btnPrevPage" class="icon-btn" type="button" aria-label="Previous page">←</button>
+                <span id="pageIndicator" class="page-indicator">Page 1 of 1</span>
+                <button id="btnNextPage" class="icon-btn" type="button" aria-label="Next page">→</button>
+              </div>
+            </main>
+
+            <!-- Compact Single-Measure Live Editor (opened by clicking any measure) -->
+            <section id="measureEditorBar" class="measure-editor-bar" aria-label="Measure editor" hidden>
+              <div class="measure-editor-header">
+                <div class="measure-editor-title-group">
+                  <span id="measureEditorBadge" class="measure-editor-badge">Measure 1</span>
+                  <span id="measureEditorSection" class="measure-editor-section" hidden></span>
+                  <span id="measureEditorMeta" class="measure-editor-meta"></span>
                 </div>
-                <div id="sheetMetaBadges" class="sheet-meta-badges"></div>
-              </header>
+                <div class="measure-editor-actions">
+                  <button id="btnMeasurePrev" class="icon-btn measure-nav-btn" type="button" title="Previous measure (Alt+←)" aria-label="Previous measure">←</button>
+                  <button id="btnMeasureNext" class="icon-btn measure-nav-btn" type="button" title="Next measure (Alt+→)" aria-label="Next measure">→</button>
+                  <button id="btnMeasurePlay" class="btn-primary measure-play-action" type="button" title="Play from this measure">
+                    <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+                      <path d="M4.2 2.8l8.8 5.2-8.8 5.2V2.8z" />
+                    </svg>
+                    <span>Play</span>
+                  </button>
+                  <button id="btnMeasureFormat" class="btn-ghost" type="button" title="Format sheet spacing and alignment">Format</button>
+                  <button id="btnMeasureRevert" class="btn-ghost" type="button" title="Revert changes to this measure" hidden>Revert</button>
+                  <button id="btnMeasureClose" class="icon-btn" type="button" title="Close measure editor (Esc)" aria-label="Close measure editor">✕</button>
+                </div>
+              </div>
 
-              <nav id="sectionJumpBar" class="section-jump-bar" aria-label="Jump to song section" hidden></nav>
+              <div id="measureEditorRows" class="measure-editor-rows"></div>
 
-              <div id="sheetSystems" class="sheet-systems"></div>
-
-              <footer id="sheetFooterHint" class="sheet-footer-hint">
-                Click any measure to play from that bar · Press <kbd>Space</kbd> to play/stop · <kbd>E</kbd> to edit tab source
-              </footer>
-            </article>
-
-            <!-- Horizontal Page-turn Navigation Bar (shown in Pages mode) -->
-            <div id="pageNavBar" class="page-nav-bar" hidden>
-              <button id="btnPrevPage" class="icon-btn" type="button" aria-label="Previous page">←</button>
-              <span id="pageIndicator" class="page-indicator">Page 1 of 1</span>
-              <button id="btnNextPage" class="icon-btn" type="button" aria-label="Next page">→</button>
-            </div>
-          </main>
+              <div class="measure-editor-footer">
+                <div id="measureEditorAddTracks" class="measure-add-tracks"></div>
+                <div id="measureEditorWarnings" class="measure-editor-warnings" hidden></div>
+              </div>
+            </section>
+          </div>
 
           <!-- Collapsible Live Tab Source Editor -->
           <section id="editorPane" class="editor-pane" aria-label="Live tab source editor" hidden>

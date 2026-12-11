@@ -1,8 +1,17 @@
 import './style.css';
-import type { CatalogEntry, ParsedSheet, ViewMode } from './model/types';
+import type { CatalogEntry, ParsedSheet, TrackKey, ViewMode } from './model/types';
 import { formatKeyDisplay } from './model/keys';
 import { parseSheet } from './parser/sheetParser';
 import { formatSheetSource } from './parser/sheetFormatter';
+import {
+  extractMeasureTracks,
+  getActiveChordBeforeMeasure,
+  getAdjacentMeasure,
+  getMeasureGlobalNumber,
+  patchMeasureTracks,
+  TRACK_META,
+  TRACK_ORDER,
+} from './parser/measureEditor';
 import { getSlotX, renderSheetToSvgs, type RenderedSystem } from './renderer/svgEngraver';
 import { TabAudioPlayer, type PlayheadPosition } from './audio/player';
 import { renderSyntaxGuideContent } from './ui/syntaxGuide';
@@ -30,6 +39,13 @@ l = Write   : your    : own     : cus-tom |           : gui-tar : tab     :     
 
 type FilterType = 'all' | 'vocals' | 'tab' | 'duet';
 
+interface EditingMeasureState {
+  systemIndex: number;
+  measureIndex: number;
+  /** Snapshot of the raw text when this measure was opened, for single-measure revert. */
+  snapshotRawText: string;
+}
+
 interface AppState {
   catalog: CatalogEntry[];
   filter: FilterType;
@@ -45,6 +61,7 @@ interface AppState {
   zoom: number;
   showBeatGrid: boolean;
   editorOpen: boolean;
+  editingMeasure: EditingMeasureState | null;
   sidebarOpen: boolean;
   theme: 'light' | 'dark';
   currentPage: number;
@@ -68,6 +85,7 @@ const state: AppState = {
   zoom: 1,
   showBeatGrid: false,
   editorOpen: false,
+  editingMeasure: null,
   sidebarOpen: window.innerWidth > 960,
   theme: (localStorage.getItem('tabs-theme') as 'light' | 'dark') || 'light',
   currentPage: 0,
@@ -121,6 +139,20 @@ const el = {
   btnPrevPage: document.getElementById('btnPrevPage') as HTMLButtonElement,
   btnNextPage: document.getElementById('btnNextPage') as HTMLButtonElement,
   pageIndicator: document.getElementById('pageIndicator') as HTMLElement,
+
+  measureEditorBar: document.getElementById('measureEditorBar') as HTMLElement,
+  measureEditorBadge: document.getElementById('measureEditorBadge') as HTMLElement,
+  measureEditorSection: document.getElementById('measureEditorSection') as HTMLElement,
+  measureEditorMeta: document.getElementById('measureEditorMeta') as HTMLElement,
+  btnMeasurePrev: document.getElementById('btnMeasurePrev') as HTMLButtonElement,
+  btnMeasureNext: document.getElementById('btnMeasureNext') as HTMLButtonElement,
+  btnMeasurePlay: document.getElementById('btnMeasurePlay') as HTMLButtonElement,
+  btnMeasureFormat: document.getElementById('btnMeasureFormat') as HTMLButtonElement,
+  btnMeasureRevert: document.getElementById('btnMeasureRevert') as HTMLButtonElement,
+  btnMeasureClose: document.getElementById('btnMeasureClose') as HTMLButtonElement,
+  measureEditorRows: document.getElementById('measureEditorRows') as HTMLElement,
+  measureEditorAddTracks: document.getElementById('measureEditorAddTracks') as HTMLElement,
+  measureEditorWarnings: document.getElementById('measureEditorWarnings') as HTMLElement,
 
   editorPane: document.getElementById('editorPane') as HTMLElement,
   editorDirtyDot: document.getElementById('editorDirtyDot') as HTMLElement,
@@ -190,6 +222,7 @@ async function init(): Promise<void> {
 
 async function loadCatalogSong(entry: CatalogEntry): Promise<void> {
   player.stop();
+  closeMeasureEditor(false);
   state.currentPage = 0;
 
   try {
@@ -219,6 +252,7 @@ async function loadCatalogSong(entry: CatalogEntry): Promise<void> {
 
 function loadCustomTab(rawText: string, title: string, artist: string): void {
   player.stop();
+  closeMeasureEditor(false);
   state.currentPage = 0;
   state.activeCatalogId = null;
   state.originalRawText = rawText;
@@ -231,7 +265,10 @@ function loadCustomTab(rawText: string, title: string, artist: string): void {
   el.scoreViewport.scrollTo({ top: 0, left: 0 });
 }
 
-function parseAndRenderSheet(): void {
+function parseAndRenderSheet(options?: { fromMeasureEditor?: boolean }): void {
+  const prevScrollTop = el.scoreViewport.scrollTop;
+  const prevScrollLeft = el.scoreViewport.scrollLeft;
+
   const parsed = parseSheet(state.currentRawText, state.currentTitle, state.currentArtist);
   state.parsedSheet = parsed;
   player.setSheet(parsed);
@@ -274,15 +311,35 @@ function parseAndRenderSheet(): void {
     systemWidth: 940,
     showBeatGrid: state.showBeatGrid,
     showMeasureNumbers: true,
-    onMeasureClick: (systemIdx, measureIdx) => {
+    onMeasurePlay: (systemIdx, measureIdx) => {
       player.play(systemIdx, measureIdx);
+    },
+    onMeasureEdit: (systemIdx, measureIdx) => {
+      openMeasureEditor(systemIdx, measureIdx);
     },
   });
 
   renderSectionJumpBar(parsed);
   mountSystemsInCurrentMode();
+  el.scoreViewport.scrollTop = prevScrollTop;
+  el.scoreViewport.scrollLeft = prevScrollLeft;
+
   renderDiagnostics(parsed);
   updateDirtyState();
+
+  if (state.editingMeasure) {
+    const { systemIndex, measureIndex } = state.editingMeasure;
+    const stillValid = Boolean(parsed.lines[systemIndex]?.measures[measureIndex]);
+    if (!stillValid) {
+      closeMeasureEditor();
+    } else {
+      updateEditingMeasureHighlight();
+      updateMeasureEditorMeta();
+      if (!options?.fromMeasureEditor) {
+        renderMeasureEditorInputs();
+      }
+    }
+  }
 }
 
 function renderSectionJumpBar(sheet: ParsedSheet): void {
@@ -557,6 +614,346 @@ function renderDiagnostics(sheet: ParsedSheet): void {
 }
 
 /* ============================================================================
+ * SINGLE-MEASURE LIVE EDITOR
+ * ========================================================================== */
+
+let measureEditTimer: number | null = null;
+
+function flushPendingMeasurePatch(): void {
+  if (measureEditTimer !== null) {
+    window.clearTimeout(measureEditTimer);
+    measureEditTimer = null;
+    applyMeasurePatch();
+  }
+}
+
+function scheduleMeasurePatch(): void {
+  if (measureEditTimer !== null) window.clearTimeout(measureEditTimer);
+  measureEditTimer = window.setTimeout(() => {
+    measureEditTimer = null;
+    applyMeasurePatch();
+  }, 90);
+}
+
+function collectMeasureInputUpdates(): Partial<Record<TrackKey, string>> {
+  const updates: Partial<Record<TrackKey, string>> = {};
+  el.measureEditorRows
+    .querySelectorAll<HTMLInputElement>('.measure-track-input')
+    .forEach((input) => {
+      const key = input.dataset.track as TrackKey | undefined;
+      if (key) {
+        updates[key] = input.value;
+      }
+    });
+  return updates;
+}
+
+function applyMeasurePatch(): void {
+  const sheet = state.parsedSheet;
+  const editing = state.editingMeasure;
+  if (!sheet || !editing) return;
+  const system = sheet.lines[editing.systemIndex];
+  if (!system) return;
+
+  const updates = collectMeasureInputUpdates();
+  const nextRaw = patchMeasureTracks(state.currentRawText, system, editing.measureIndex, updates);
+  if (nextRaw === state.currentRawText) return;
+
+  state.currentRawText = nextRaw;
+  el.tabSourceTextarea.value = nextRaw;
+  parseAndRenderSheet({ fromMeasureEditor: true });
+}
+
+function openMeasureEditor(systemIndex: number, measureIndex: number): void {
+  const sheet = state.parsedSheet;
+  if (!sheet) return;
+  const system = sheet.lines[systemIndex];
+  if (!system || !system.measures[measureIndex]) return;
+
+  flushPendingMeasurePatch();
+
+  const sameMeasure =
+    state.editingMeasure &&
+    state.editingMeasure.systemIndex === systemIndex &&
+    state.editingMeasure.measureIndex === measureIndex;
+
+  if (sameMeasure && !el.measureEditorBar.hidden) {
+    const firstInput = el.measureEditorRows.querySelector<HTMLInputElement>('.measure-track-input');
+    firstInput?.focus();
+    return;
+  }
+
+  const wasHidden = el.measureEditorBar.hidden;
+  state.editingMeasure = {
+    systemIndex,
+    measureIndex,
+    snapshotRawText: state.currentRawText,
+  };
+  el.measureEditorBar.hidden = false;
+
+  updateMeasureEditorMeta();
+  renderMeasureEditorInputs();
+  updateEditingMeasureHighlight();
+
+  if (wasHidden && state.viewMode === 'pages') {
+    requestAnimationFrame(() => {
+      mountSystemsInCurrentMode();
+      updateEditingMeasureHighlight();
+      scrollEditingMeasureIntoView();
+    });
+  } else {
+    scrollEditingMeasureIntoView();
+  }
+}
+
+function closeMeasureEditor(relayoutPages = true): void {
+  flushPendingMeasurePatch();
+
+  el.sheetSystems
+    .querySelectorAll('.measure-hitbox.editing-measure')
+    .forEach((node) => node.classList.remove('editing-measure'));
+
+  const wasOpen = !el.measureEditorBar.hidden || state.editingMeasure !== null;
+  state.editingMeasure = null;
+  el.measureEditorBar.hidden = true;
+
+  if (wasOpen && relayoutPages && state.viewMode === 'pages') {
+    requestAnimationFrame(() => mountSystemsInCurrentMode());
+  }
+}
+
+function scrollEditingMeasureIntoView(): void {
+  const editing = state.editingMeasure;
+  if (!editing) return;
+  const renderedSys = state.renderedSystems[editing.systemIndex];
+  if (!renderedSys) return;
+
+  if (state.viewMode === 'scroll') {
+    renderedSys.svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    const pages = Array.from(el.sheetSystems.querySelectorAll<HTMLElement>('.book-page'));
+    const pageIdx = pages.findIndex((p) => p.contains(renderedSys.svg));
+    if (pageIdx !== -1 && pageIdx !== state.currentPage) {
+      scrollToPage(pageIdx);
+    }
+  }
+}
+
+function updateEditingMeasureHighlight(): void {
+  el.sheetSystems
+    .querySelectorAll('.measure-hitbox.editing-measure')
+    .forEach((node) => node.classList.remove('editing-measure'));
+
+  const editing = state.editingMeasure;
+  if (!editing) return;
+  const renderedSys = state.renderedSystems[editing.systemIndex];
+  renderedSys?.svg
+    .querySelector(`.measure-hitbox[data-measure="${editing.measureIndex}"]`)
+    ?.classList.add('editing-measure');
+}
+
+function updateMeasureEditorMeta(): void {
+  const sheet = state.parsedSheet;
+  const editing = state.editingMeasure;
+  if (!sheet || !editing) return;
+
+  const system = sheet.lines[editing.systemIndex];
+  const measure = system?.measures[editing.measureIndex];
+  if (!system || !measure) return;
+
+  const globalNum = getMeasureGlobalNumber(sheet, editing.systemIndex, editing.measureIndex);
+  el.measureEditorBadge.textContent = `Measure #${globalNum}`;
+
+  if (system.sectionLabel) {
+    el.measureEditorSection.textContent = system.sectionLabel;
+    el.measureEditorSection.hidden = false;
+  } else {
+    el.measureEditorSection.hidden = true;
+  }
+
+  const { beatsPerMeasure: beats, granularity: gran } = sheet.metadata;
+  const activeChord = getActiveChordBeforeMeasure(sheet, editing.systemIndex, editing.measureIndex);
+  const metaParts = [`${beats} beats`, `1/${gran} grid`];
+  if (activeChord) {
+    const fretsLabel = activeChord.frets.map((f) => (f === null ? 'x' : String(f))).join('');
+    const chordLabel = activeChord.name ? `${activeChord.name} (${fretsLabel})` : fretsLabel;
+    metaParts.push(`Carry chord: ${chordLabel}`);
+  }
+  el.measureEditorMeta.textContent = metaParts.join(' · ');
+
+  el.btnMeasurePrev.disabled = !getAdjacentMeasure(
+    sheet,
+    editing.systemIndex,
+    editing.measureIndex,
+    -1
+  );
+  el.btnMeasureNext.disabled = !getAdjacentMeasure(
+    sheet,
+    editing.systemIndex,
+    editing.measureIndex,
+    1
+  );
+  el.btnMeasureRevert.hidden = state.currentRawText === editing.snapshotRawText;
+
+  updateMeasureEditorWarnings();
+}
+
+function updateMeasureEditorWarnings(): void {
+  const sheet = state.parsedSheet;
+  const editing = state.editingMeasure;
+  if (!sheet || !editing) return;
+
+  const system = sheet.lines[editing.systemIndex];
+  const trackedLines = new Set<number>(
+    Object.values(system?.sourceLines ?? {})
+      .filter((info): info is NonNullable<typeof info> => Boolean(info))
+      .map((info) => info.lineNum)
+  );
+
+  const relevant = sheet.warnings.filter((w) => trackedLines.has(w.line));
+  if (relevant.length === 0) {
+    el.measureEditorWarnings.hidden = true;
+    el.measureEditorWarnings.textContent = '';
+    return;
+  }
+
+  el.measureEditorWarnings.hidden = false;
+  el.measureEditorWarnings.textContent = relevant
+    .slice(0, 2)
+    .map((w) => `⚠ ${w.message}`)
+    .join(' · ');
+}
+
+function renderMeasureEditorInputs(focusTrack?: TrackKey): void {
+  const sheet = state.parsedSheet;
+  const editing = state.editingMeasure;
+  if (!sheet || !editing) return;
+
+  const system = sheet.lines[editing.systemIndex];
+  if (!system) return;
+
+  const tracks = extractMeasureTracks(state.currentRawText, system, editing.measureIndex);
+  const presentKeys = TRACK_ORDER.filter((k) => k in tracks);
+  if (presentKeys.length === 0) {
+    presentKeys.push('g');
+  }
+
+  el.measureEditorRows.innerHTML = '';
+
+  let inputToFocus: HTMLInputElement | null = null;
+
+  for (const key of presentKeys) {
+    const meta = TRACK_META[key];
+    const row = document.createElement('label');
+    row.className = `measure-track-row ${meta.accentClass}`;
+
+    const labelEl = document.createElement('span');
+    labelEl.className = 'measure-track-label';
+    labelEl.innerHTML = `
+      <span>${escapeHtml(meta.label)}</span>
+      <span class="measure-track-chip">${escapeHtml(meta.shortKey)}</span>
+    `;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'measure-track-input';
+    input.dataset.track = key;
+    input.value = tracks[key] ?? '';
+    input.placeholder = meta.placeholder;
+    input.spellcheck = false;
+    input.autocomplete = 'off';
+
+    input.addEventListener('input', () => {
+      scheduleMeasurePatch();
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        flushPendingMeasurePatch();
+      }
+    });
+
+    row.appendChild(labelEl);
+    row.appendChild(input);
+    el.measureEditorRows.appendChild(row);
+
+    if (focusTrack === key) {
+      inputToFocus = input;
+    }
+  }
+
+  // Render "+ Add <Track>" chips for tracks not yet in this system
+  const sheetHasDuet = sheet.lines.some((l) => Boolean(l.sourceLines?.v2 || l.sourceLines?.l2));
+  const candidateAddKeys: TrackKey[] = ['g', 'v', 'l', 't'];
+  if (sheetHasDuet || presentKeys.includes('v')) {
+    candidateAddKeys.push('v2');
+  }
+  if (sheetHasDuet || presentKeys.includes('v2')) {
+    candidateAddKeys.push('l2');
+  }
+
+  const missingKeys = candidateAddKeys.filter((k) => !presentKeys.includes(k));
+  el.measureEditorAddTracks.innerHTML = '';
+
+  for (const key of missingKeys) {
+    const meta = TRACK_META[key];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'measure-add-btn';
+    btn.textContent = `+ ${meta.label} (${meta.shortKey})`;
+    btn.addEventListener('click', () => addTrackToEditingMeasure(key));
+    el.measureEditorAddTracks.appendChild(btn);
+  }
+
+  if (inputToFocus) {
+    inputToFocus.focus();
+  }
+}
+
+function addTrackToEditingMeasure(key: TrackKey): void {
+  flushPendingMeasurePatch();
+  const sheet = state.parsedSheet;
+  const editing = state.editingMeasure;
+  if (!sheet || !editing) return;
+  const system = sheet.lines[editing.systemIndex];
+  if (!system) return;
+
+  const nextRaw = patchMeasureTracks(state.currentRawText, system, editing.measureIndex, {
+    [key]: '',
+  });
+  state.currentRawText = nextRaw;
+  el.tabSourceTextarea.value = nextRaw;
+  parseAndRenderSheet({ fromMeasureEditor: true });
+  renderMeasureEditorInputs(key);
+}
+
+function stepEditingMeasure(delta: -1 | 1): void {
+  const sheet = state.parsedSheet;
+  const editing = state.editingMeasure;
+  if (!sheet || !editing) return;
+
+  const adjacent = getAdjacentMeasure(sheet, editing.systemIndex, editing.measureIndex, delta);
+  if (adjacent) {
+    openMeasureEditor(adjacent.systemIndex, adjacent.measureIndex);
+  }
+}
+
+function revertEditingMeasure(): void {
+  const editing = state.editingMeasure;
+  if (!editing) return;
+
+  if (measureEditTimer !== null) {
+    window.clearTimeout(measureEditTimer);
+    measureEditTimer = null;
+  }
+
+  state.currentRawText = editing.snapshotRawText;
+  el.tabSourceTextarea.value = editing.snapshotRawText;
+  parseAndRenderSheet();
+}
+
+/* ============================================================================
  * UI CONTROLS & EVENT LISTENERS
  * ========================================================================== */
 
@@ -781,6 +1178,28 @@ function bindEvents(): void {
     parseAndRenderSheet();
   });
 
+  // Single-measure live editor controls
+  el.btnMeasurePrev.addEventListener('click', () => stepEditingMeasure(-1));
+  el.btnMeasureNext.addEventListener('click', () => stepEditingMeasure(1));
+  el.btnMeasurePlay.addEventListener('click', () => {
+    flushPendingMeasurePatch();
+    if (!state.editingMeasure) return;
+    player.play(state.editingMeasure.systemIndex, state.editingMeasure.measureIndex);
+  });
+  el.btnMeasureFormat.addEventListener('click', () => {
+    flushPendingMeasurePatch();
+    const formatted = formatSheetSource(state.currentRawText);
+    state.currentRawText = formatted;
+    el.tabSourceTextarea.value = formatted;
+    parseAndRenderSheet();
+    el.btnMeasureFormat.textContent = 'Aligned!';
+    setTimeout(() => {
+      el.btnMeasureFormat.textContent = 'Align';
+    }, 1200);
+  });
+  el.btnMeasureRevert.addEventListener('click', () => revertEditingMeasure());
+  el.btnMeasureClose.addEventListener('click', () => closeMeasureEditor());
+
   // Syntax guide modal
   let syntaxRendered = false;
   el.btnSyntaxGuide.addEventListener('click', () => {
@@ -823,10 +1242,24 @@ function bindEvents(): void {
       target instanceof HTMLTextAreaElement ||
       target?.isContentEditable;
 
-    if (e.key === 'Escape' && !el.syntaxModalBackdrop.hidden) {
-      el.syntaxModalBackdrop.hidden = true;
+    if (e.key === 'Escape') {
+      if (!el.syntaxModalBackdrop.hidden) {
+        el.syntaxModalBackdrop.hidden = true;
+        return;
+      }
+      if (state.editingMeasure) {
+        e.preventDefault();
+        closeMeasureEditor();
+        return;
+      }
+    }
+
+    if (state.editingMeasure && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      stepEditingMeasure(e.key === 'ArrowRight' ? 1 : -1);
       return;
     }
+
     if (isTyping) return;
 
     if (e.code === 'Space') {

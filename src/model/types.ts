@@ -97,6 +97,15 @@ export interface ToneRange {
   max: number;
 }
 
+export type TrackKey = 'g' | 'v' | 'l' | 'v2' | 'l2' | 't';
+
+export interface SystemTrackSource {
+  /** 1-based line number in rawText for this track line. */
+  lineNum: number;
+  /** Original track prefix before '=' (e.g., 'g', 'v', 'v1', 'l', 'l1', 'v2', 'l2', 't'). */
+  rawKey: string;
+}
+
 export interface SystemLine {
   index: number;
   /** Optional rehearsal / section label parsed from the line after '_' or '[Section]'. */
@@ -112,6 +121,10 @@ export interface SystemLine {
   hasText: boolean;
   vocal1Range?: ToneRange;
   vocal2Range?: ToneRange;
+  /** Source line mapping for each track present in this system. */
+  sourceLines?: Partial<Record<TrackKey, SystemTrackSource>>;
+  /** Last 1-based line number belonging to this system in rawText. */
+  lastSourceLine?: number;
 }
 
 export interface ParseWarning {

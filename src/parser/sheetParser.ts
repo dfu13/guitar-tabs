@@ -9,7 +9,9 @@ import type {
   ParseWarning,
   SongMetadata,
   SystemLine,
+  SystemTrackSource,
   ToneRange,
+  TrackKey,
   VocalNote,
 } from '../model/types';
 
@@ -320,14 +322,25 @@ function buildSystemLine(
 
   const pendingLyrics1 = new Map<number, string>();
   const pendingLyrics2 = new Map<number, string>();
+  const sourceLines: Partial<Record<TrackKey, SystemTrackSource>> = {};
+  let lastSourceLine = 0;
 
   for (const { text, lineNum } of block.lines) {
     const eq = text.indexOf('=');
     if (eq === -1) continue;
 
-    const key = text.slice(0, eq).trim().toLowerCase();
+    const rawKey = text.slice(0, eq).trim();
+    const key = rawKey.toLowerCase();
     const value = text.slice(eq + 1).trim();
     const measureParts = value.split('|');
+
+    if (lineNum > lastSourceLine) lastSourceLine = lineNum;
+    if (key === 'g') sourceLines.g = { lineNum, rawKey };
+    else if (key === 'v' || key === 'v1') sourceLines.v = { lineNum, rawKey };
+    else if (key === 'l' || key === 'l1') sourceLines.l = { lineNum, rawKey };
+    else if (key === 'v2') sourceLines.v2 = { lineNum, rawKey };
+    else if (key === 'l2') sourceLines.l2 = { lineNum, rawKey };
+    else if (key === 't') sourceLines.t = { lineNum, rawKey };
 
     measureParts.forEach((measureText, mIdx) => {
       const measure = ensureMeasure(mIdx);
@@ -425,6 +438,8 @@ function buildSystemLine(
     hasText,
     vocal1Range: hasVocals1 ? normalizeVocalRange(minTone1, maxTone1) : undefined,
     vocal2Range: hasVocals2 ? normalizeVocalRange(minTone2, maxTone2) : undefined,
+    sourceLines,
+    lastSourceLine: lastSourceLine || undefined,
   };
 }
 

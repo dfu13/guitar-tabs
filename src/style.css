@@ -937,7 +937,7 @@ textarea {
   fill: var(--accent-soft);
 }
 
-.measure-hitbox.playing-measure {
+.measure-overlay.playing-measure .measure-hitbox {
   fill: hsla(18, 60%, 43%, 0.08);
 }
 
@@ -946,7 +946,41 @@ textarea {
   stroke: var(--accent);
 }
 
-.measure-play-btn {
+.measure-status-icon {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.measure-overlay:hover .measure-status-icon {
+  opacity: 1;
+}
+
+.measure-status-bg {
+  fill: var(--accent);
+  stroke: var(--bg-paper);
+  stroke-width: 1.25;
+}
+
+.measure-icon-play,
+.measure-icon-pause {
+  fill: #ffffff;
+  pointer-events: none;
+}
+
+.measure-icon-pause {
+  display: none;
+}
+
+.measure-overlay.playing-measure .measure-icon-play {
+  display: none;
+}
+
+.measure-overlay.playing-measure .measure-icon-pause {
+  display: block;
+}
+
+.measure-edit-btn {
   opacity: 0;
   pointer-events: none;
   cursor: pointer;
@@ -954,27 +988,38 @@ textarea {
   transition: opacity 0.12s ease;
 }
 
-.measure-overlay:hover .measure-play-btn,
-.measure-play-btn:focus-visible {
+.measure-overlay:hover .measure-edit-btn,
+.measure-edit-btn:focus-visible {
   opacity: 1;
   pointer-events: auto;
 }
 
-.measure-play-bg {
-  fill: var(--accent);
-  stroke: var(--bg-paper);
-  stroke-width: 1.25;
-  transition: fill 0.12s ease, opacity 0.12s ease;
+.measure-edit-bg {
+  fill: var(--bg-paper);
+  stroke: var(--border-strong);
+  stroke-width: 1.15;
+  transition: fill 0.12s ease, stroke 0.12s ease;
 }
 
-.measure-play-icon {
-  fill: #ffffff;
+.measure-edit-icon {
+  fill: none;
+  stroke: var(--ink-secondary);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   pointer-events: none;
+  transition: stroke 0.12s ease;
 }
 
-.measure-play-btn:hover .measure-play-bg,
-.measure-play-btn:focus-visible .measure-play-bg {
-  fill: var(--accent-hover);
+.measure-edit-btn:hover .measure-edit-bg,
+.measure-edit-btn:focus-visible .measure-edit-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.measure-edit-btn:hover .measure-edit-icon,
+.measure-edit-btn:focus-visible .measure-edit-icon {
+  stroke: var(--accent);
 }
 
 .measure-annotation-text {
@@ -1642,7 +1687,8 @@ textarea {
   .toolbar,
   .editor-pane,
   .measure-editor-bar,
-  .measure-play-btn,
+  .measure-status-icon,
+  .measure-edit-btn,
   .section-jump-bar,
   .page-nav-bar,
   .sheet-footer-hint,

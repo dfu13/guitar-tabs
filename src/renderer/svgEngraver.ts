@@ -418,14 +418,14 @@ function renderSystemSvg(
         'data-measure': String(mIdx),
       });
       const hitTitle = createSvgEl('title', {});
-      hitTitle.textContent = options.onMeasureEdit
-        ? `Click to edit measure ${measureNumber}`
+      hitTitle.textContent = options.onMeasurePlay
+        ? `Click to play from measure ${measureNumber}`
         : `Measure ${measureNumber}`;
       hitRect.appendChild(hitTitle);
 
       hitRect.addEventListener('click', () => {
-        if (options.onMeasureEdit) {
-          options.onMeasureEdit(system.index, mIdx);
+        if (options.onMeasurePlay) {
+          options.onMeasurePlay(system.index, mIdx);
         } else {
           options.onMeasureClick?.(system.index, mIdx);
         }
@@ -433,47 +433,83 @@ function renderSystemSvg(
       overlayG.appendChild(hitRect);
 
       if (options.onMeasurePlay) {
-        const playBtn = createSvgEl('g', {
-          class: 'measure-play-btn',
-          role: 'button',
-          tabindex: '0',
-          'aria-label': `Play from measure ${measureNumber}`,
+        const statusIcon = createSvgEl('g', {
+          class: 'measure-status-icon',
+          'aria-hidden': 'true',
           transform: `translate(${(mx + 4).toFixed(1)}, ${(hitY + 3).toFixed(1)})`,
         });
 
-        const btnTitle = createSvgEl('title', {});
-        btnTitle.textContent = `Play from measure ${measureNumber}`;
-        playBtn.appendChild(btnTitle);
-
-        const btnBg = createSvgEl('rect', {
+        const iconBg = createSvgEl('rect', {
           x: '0',
           y: '0',
           width: '18',
           height: '18',
           rx: '5',
-          class: 'measure-play-bg',
+          class: 'measure-status-bg',
         });
-        playBtn.appendChild(btnBg);
+        statusIcon.appendChild(iconBg);
 
         const playTri = createSvgEl('polygon', {
           points: '6.8,4.9 13.6,9 6.8,13.1',
-          class: 'measure-play-icon',
+          class: 'measure-icon-play',
         });
-        playBtn.appendChild(playTri);
+        statusIcon.appendChild(playTri);
 
-        playBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          options.onMeasurePlay?.(system.index, mIdx);
+        const pauseGroup = createSvgEl('g', { class: 'measure-icon-pause' });
+        pauseGroup.appendChild(
+          createSvgEl('rect', { x: '5.7', y: '5.1', width: '2.4', height: '7.8', rx: '0.7' })
+        );
+        pauseGroup.appendChild(
+          createSvgEl('rect', { x: '9.9', y: '5.1', width: '2.4', height: '7.8', rx: '0.7' })
+        );
+        statusIcon.appendChild(pauseGroup);
+
+        overlayG.appendChild(statusIcon);
+      }
+
+      if (options.onMeasureEdit) {
+        const editX = Math.max(mx + 25, mx + measureWidth - 22);
+        const editBtn = createSvgEl('g', {
+          class: 'measure-edit-btn',
+          role: 'button',
+          tabindex: '0',
+          'aria-label': `Edit measure ${measureNumber}`,
+          transform: `translate(${editX.toFixed(1)}, ${(hitY + 3).toFixed(1)})`,
         });
-        playBtn.addEventListener('keydown', (e) => {
+
+        const editTitle = createSvgEl('title', {});
+        editTitle.textContent = `Edit measure ${measureNumber}`;
+        editBtn.appendChild(editTitle);
+
+        const editBg = createSvgEl('rect', {
+          x: '0',
+          y: '0',
+          width: '18',
+          height: '18',
+          rx: '5',
+          class: 'measure-edit-bg',
+        });
+        editBtn.appendChild(editBg);
+
+        const pencilPath = createSvgEl('path', {
+          d: 'M11.6 4.4l2 2-6.4 6.4-2.4.4.4-2.4 6.4-6.4z',
+          class: 'measure-edit-icon',
+        });
+        editBtn.appendChild(pencilPath);
+
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          options.onMeasureEdit?.(system.index, mIdx);
+        });
+        editBtn.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             e.stopPropagation();
-            options.onMeasurePlay?.(system.index, mIdx);
+            options.onMeasureEdit?.(system.index, mIdx);
           }
         });
 
-        overlayG.appendChild(playBtn);
+        overlayG.appendChild(editBtn);
       }
 
       overlayLayer.appendChild(overlayG);

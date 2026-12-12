@@ -129,6 +129,16 @@ export class TabAudioPlayer {
     this.isPlaying = true;
     this.callbacks.onStateChange?.(true);
 
+    const startEntry = this.timeline[startIdx];
+    if (startEntry) {
+      this.callbacks.onPlayhead?.({
+        systemIndex: startEntry.systemIndex,
+        measureIndex: startEntry.measureIndex,
+        slot: 0,
+        totalSlots: startEntry.totalSlots,
+      });
+    }
+
     this.scheduleAhead();
     this.timerId = window.setInterval(() => this.scheduleAhead(), 60);
     this.startPlayheadLoop();
@@ -614,7 +624,7 @@ export class TabAudioPlayer {
   private startPlayheadLoop(): void {
     const tick = () => {
       if (!this.isPlaying || !this.sheet) return;
-      const beat = this.getCurrentBeat();
+      const beat = Math.max(this.startBeatOffset, this.getCurrentBeat());
       if (beat >= 0 && beat < this.totalBeats) {
         const entry = this.findMeasureAtBeat(beat);
         if (entry) {

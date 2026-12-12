@@ -312,7 +312,15 @@ function parseAndRenderSheet(options?: { fromMeasureEditor?: boolean }): void {
     showBeatGrid: state.showBeatGrid,
     showMeasureNumbers: true,
     onMeasurePlay: (systemIdx, measureIdx) => {
-      player.play(systemIdx, measureIdx);
+      if (
+        player.getIsPlaying() &&
+        activePlayheadSystem === systemIdx &&
+        activePlayheadMeasure === measureIdx
+      ) {
+        player.stop();
+      } else {
+        player.play(systemIdx, measureIdx);
+      }
     },
     onMeasureEdit: (systemIdx, measureIdx) => {
       openMeasureEditor(systemIdx, measureIdx);
@@ -465,9 +473,19 @@ function updatePlayheadVisual(pos: PlayheadPosition | null): void {
     (!pos || pos.systemIndex !== activePlayheadSystem || pos.measureIndex !== activePlayheadMeasure)
   ) {
     const prevSys = state.renderedSystems[activePlayheadSystem];
-    prevSys?.svg
-      .querySelector(`.measure-hitbox[data-measure="${activePlayheadMeasure}"]`)
-      ?.classList.remove('playing-measure');
+    const prevOverlay = prevSys?.svg.querySelector(
+      `.measure-overlay[data-measure="${activePlayheadMeasure}"]`
+    );
+    prevOverlay?.classList.remove('playing-measure');
+    const prevTitle = prevOverlay?.querySelector('.measure-hitbox title');
+    if (prevTitle && state.parsedSheet) {
+      const mNum = getMeasureGlobalNumber(
+        state.parsedSheet,
+        activePlayheadSystem,
+        activePlayheadMeasure
+      );
+      prevTitle.textContent = `Click to play from measure ${mNum}`;
+    }
   }
 
   if (!pos) {
@@ -491,9 +509,14 @@ function updatePlayheadVisual(pos: PlayheadPosition | null): void {
   }
 
   if (pos.systemIndex !== activePlayheadSystem || pos.measureIndex !== activePlayheadMeasure) {
-    sys.svg
-      .querySelector(`.measure-hitbox[data-measure="${pos.measureIndex}"]`)
-      ?.classList.add('playing-measure');
+    const activeOverlay = sys.svg.querySelector(
+      `.measure-overlay[data-measure="${pos.measureIndex}"]`
+    );
+    activeOverlay?.classList.add('playing-measure');
+    const activeTitle = activeOverlay?.querySelector('.measure-hitbox title');
+    if (activeTitle) {
+      activeTitle.textContent = 'Click to pause';
+    }
 
     // Keep the currently playing system gently scrolled into view
     if (pos.systemIndex !== activePlayheadSystem && state.viewMode === 'scroll') {
@@ -1192,9 +1215,9 @@ function bindEvents(): void {
     state.currentRawText = formatted;
     el.tabSourceTextarea.value = formatted;
     parseAndRenderSheet();
-    el.btnMeasureFormat.textContent = 'Aligned!';
+    el.btnMeasureFormat.textContent = 'Formatted!';
     setTimeout(() => {
-      el.btnMeasureFormat.textContent = 'Align';
+      el.btnMeasureFormat.textContent = 'Format';
     }, 1200);
   });
   el.btnMeasureRevert.addEventListener('click', () => revertEditingMeasure());
